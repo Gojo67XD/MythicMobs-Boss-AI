@@ -1,0 +1,212 @@
+######################################## 
+#       Easy version 
+##############################################
+MingHuaA:
+  Type: ZOMBIE
+  Display: '&l&1M&bI&3N&1G &bH&3U&1A'
+  Disguise: MingHua
+  Health: 100
+  Damage: 8
+  Faction: WaterTribe
+  BossBar:
+    Enabled: true
+    Title: '&l&1Ming-Hua &8[&bWaterbending Master&8]'
+    Color: BLUE
+    Style: SEGMENTED_10
+  Options:
+    PreventJockeyMounts: true
+    MovementSpeed: 0.3
+    AlwaysShowName: true
+    FollowRange: 64
+    PreventSunburn: true
+    PreventFallDamage: true
+    PreventRandomEquipment: true
+    PreventOtherDrops: true
+    Despawn: false
+    KnockbackResistance: 0.4
+    Baby: false
+  Modules:
+    ThreatTables: true
+  DamageModifiers:
+  - FALL 0.0
+  - DROWNING 0.0
+  - SUFFOCATION 0.0
+  - LIGHTNING 1.5
+  - PROJECTILE 0.0
+  Drops:
+  - MingHuaDrops 1 1
+  - mmoitems{type=TALISMAN;id=TOTEM} 1 1.0
+  Skills:
+    - setstance{stance=Phase1} @self ~onSpawn
+    - skill{s=MingHuaBrainEasy_Phase1} @self ~onTimer:100 ?stance{s=Phase1}
+    - skill{s=MingHuaBrainEasy_Phase2} @self ~onTimer:70 ?stance{s=Phase2}
+    - skill{s=MingHuaEasyUpdatePhase} @self ~onDamaged
+    - skill{s=MingHuaSpawn} ~onSpawn
+    - skill{s=MingHuaDeath} ~onDeath
+
+######################################### 
+#        Medium Version
+####################################
+
+MingHuaB:
+  Type: ZOMBIE
+  Display: '&l&1M&bI&3N&1G &bH&3U&1A'
+  Disguise: MingHua
+  Health: 250
+  Damage: 8
+  Faction: WaterTribe
+  BossBar:
+    Enabled: true
+    Title: '&l&1Ming-Hua &8[&bWaterbending Master&8]'
+    Color: BLUE
+    Style: SEGMENTED_10
+  Options:
+    PreventJockeyMounts: true
+    MovementSpeed: 0.3
+    AlwaysShowName: true
+    FollowRange: 64
+    PreventSunburn: true
+    PreventFallDamage: true
+    PreventRandomEquipment: true
+    PreventOtherDrops: true
+    Despawn: false
+    KnockbackResistance: 0.4
+    Baby: false
+  Modules:
+    ThreatTables: true
+  DamageModifiers:
+  - FALL 0.0
+  - DROWNING 0.0
+  - SUFFOCATION 0.0
+  - LIGHTNING 1.5
+  - PROJECTILE 0.0
+  Drops:
+  - MingHuaDrops 1 1
+  - mmoitems{type=TALISMAN;id=TOTEM} 1 1.0
+  Skills:
+   - setstance{stance=Phase1} @self ~onSpawn
+   - skill{s=MingHuaBrainMedium_Phase1} @self ~onTimer:100 ?stance{s=Phase1}
+   - skill{s=MingHuaBrainMedium_Phase2} @self ~onTimer:60 ?stance{s=Phase2}
+   - skill{s=MingHuaMediumUpdatePhase} @self ~onDamaged
+   - skill{s=MingHuaSpawn} ~onSpawn
+   - skill{s=MingHuaDeath} ~onDeath
+   
+######################################## 
+# hard version 
+##############################################
+MingHuaC:
+  Type: ZOMBIE
+  Display: '&l&1M&bI&3N&1G &bH&3U&1A'
+  Disguise: MingHua
+  Health: 500
+  Damage: 8
+  Faction: WaterTribe
+  BossBar:
+    Enabled: true
+    Title: '&l&1Ming-Hua &8[&bWaterbending Master&8]'
+    Color: BLUE
+    Style: SEGMENTED_10
+  Options:
+    PreventJockeyMounts: true
+    MovementSpeed: 0.3
+    AlwaysShowName: true
+    FollowRange: 64
+    PreventSunburn: true
+    PreventFallDamage: true
+    PreventRandomEquipment: true
+    PreventOtherDrops: true
+    Despawn: false
+    KnockbackResistance: 0.4
+    Baby: false
+  Modules:
+    ThreatTables: true
+  DamageModifiers:
+  - FALL 0.0
+  - DROWNING 0.0
+  - SUFFOCATION 0.0
+  - LIGHTNING 1.5
+  - PROJECTILE 0.0
+  Drops:
+  - MingHuaDrops 1 1
+  - mmoitems{type=TALISMAN;id=TOTEM} 1 1.0
+  Skills:
+    - setstance{stance=Phase1} @self ~onSpawn
+    - skill{s=MingHuaBrainHard_Phase1} @self ~onTimer:90 ?stance{s=Phase1}
+    - skill{s=MingHuaBrainHard_Phase2} @self ~onTimer:60 ?stance{s=Phase2}
+    - skill{s=MingHuaHardUpdatePhase} @self ~onDamaged
+    - skill{s=MingHuaSpawn} ~onSpawn
+    - skill{s=MingHuaDeath} ~onDeath
+
+########################################## 
+#        helper models
+##################################
+
+#ice trap anchor
+IceTrapStand:
+  Type: ARMOR_STAND
+  Display: 'Ice Trap Anchor'
+  Options:
+    Invisible: true
+    Marker: true
+    HasGravity: false
+    Invulnerable: true
+  Skills:
+    - delay 60
+    - remove @self
+
+#ability stand
+#hovering dripstone
+DripstoneStand_Hover:
+  Type: ARMOR_STAND
+  Display: 'Dripstone Hover'
+  Equipment:
+    - POINTED_DRIPSTONE:HEAD
+  Options:
+    Invisible: true
+    Small: true
+    Marker: false
+    HasGravity: false
+    Invulnerable: true
+  Skills:
+    - skill{s=DespawnDripstoneStandHover} ~onSpawn
+# falling stands 
+DripstoneStand_Falling:
+  Type: ARMOR_STAND
+  Display: 'Dripstone Falling'
+  Equipment:
+    - POINTED_DRIPSTONE:HEAD
+  Options:
+    Invisible: true
+    Small: true
+    Marker: false
+    HasGravity: true
+    Invulnerable: true
+  Skills:
+    - skill{s=DespawnDripstoneStandFalling} ~onSpawn
+
+##########################################
+#          debugging
+####################################
+
+   #- skill{s=MingHuaBrain} @self ~onTimer:100 
+   #- skill{s=MHsycthetusnamicomboHard} @target ~onTimer:100
+   # - skill{s=MHwatericebarragecombo} @target ~onTimer:200
+   # - skill{s=MingHuaWaterTentacle} @target ~onTimer:100
+   # - skill{s=MingHuaIceScytheHard} @target ~onTimer:160 
+   # - skill{s=MingHuaHydroLeap} @target ~onTimer:100 
+   #- skill{s=MingHuaOctopusCascadeHard} @target ~onTimer:100
+   #- skill{s=MingHuaGlacialSurgeHard} @target ~onTimer:100   #remove blindess
+   # - skill{s=MingHuaTsunamiSlamHard} @target ~onTimer:100
+   #- skill{s=MingHuaIcicleVolleyHard} @target ~onTimer:100
+   # - skill{s=MHWaterThrow} @target ~onTimer:100
+   # - skill{s=IceTrapSkillHard} @target ~onTimer:100
+   #- skill{s=DripstoneRingAttackHard} @self ~onTimer:200
+   #- skill{s=WaterTornadoAttackHard} @target ~onTimer:200
+   #- skill{s=MHWaterThrowBarrageHard } @target ~onTimer:100
+   #- skill{s=WaterAuraReleaseHard} @target ~onTimer:100
+   #- skill{s=MHWaterHold} @target ~onTimer:100
+   #- skill{s=MHWaterSlashHard} @target ~onTimer:100
+   # - skill{s=WaterBubblePrisonHard} @target ~onTimer:100  #remove blindness
+   #- skill{s=WhirlpoolHard} @target ~onTimer:100
+   #- skill{s=MingHuaCurrentRushHard} @target ~onTimer:100
+   #- skill{s=WaterSpoutSlamHard} @target ~onTimer:100
