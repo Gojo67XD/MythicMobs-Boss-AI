@@ -1,0 +1,830 @@
+#===================================================
+# Brain 
+#==================================================
+# The combo execution delays are not dynamic and can overlap if the abilities are changed so 
+# if u change the skills and add ur own skills then adjust the delays accordingly. 
+# transition is Phase -> range -> stance -> move type -> move 
+######################################Medium BRAIN ################################################################
+
+# Phase 1 Brain
+MingHuaBrainMedium_Phase1:
+  Skills:
+    # - message{m="&e[Brain] phase 1"} @PlayersInRadius{r=40}  #debuuging messages dont remove them 
+    - skill{s=MingHuaRangeBrain} @self ?stance{s=Phase1}
+
+# Phase 2 Brain (Faster 60-tick pacing)
+MingHuaBrainMedium_Phase2:
+  Skills:
+    # - message{m="&6[Brain] Phase 2"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaRangeBrain} @self ?stance{s=Phase2}
+
+
+# Health Check 
+MingHuaMediumUpdatePhase:
+  Skills:
+    - skill{s=MingHuaPhase2Transition} @self ?health{h=<100} ?stance{s=Phase1}
+
+# Phase 2 Transition Skill
+MingHuaPhase2Transition:
+  Skills:
+    # 1. Update stance immediately so this transition only fires ONCE
+    - setstance{stance=Phase2} @self
+    - stun{duration=60} @self
+    
+    # 3. Dialogue & Audio/Visual Effects
+    - message{m="<caster.name><&co> &bYou have incurred my wrath !"} @PlayersInRadius{r=40}
+    - sound{s=entity.wither.spawn;v=1.5;p=1.2} @self
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.5} @self
+    - particle{p=explosion_emitter;amount=3;hS=1.0;vS=1.0} @self
+    - particle{p=splash;amount=250;hS=3.0;vS=2.0} @self
+    - particle{p=dust;color=#00BFFF;amount=150;hS=2.0;vS=2.0} @self
+    
+    # 4. Knockback surrounding players during burst
+    - velocity{x=0;y=0.8;z=2.0;mode=ADD;relative=true} @PlayersInRadius{r=8}
+    - consume{d=12;h=12} @PlayersInRadius{r=10} ?health{h=<68}
+    - particle{p=heart;amount=15;hS=1.0;vS=1.5} @self ?health{h=<600}
+
+    # 6. Permanent Phase 2 Buffs
+    - potion{type=SPEED;duration=99999;amplifier=1;hasParticles=false} @self
+    - potion{type=INCREASE_DAMAGE;duration=99999;amplifier=1;hasParticles=false} @self
+    - potion{type=DAMAGE_RESISTANCE;duration=99999;amplifier=0;hasParticles=false} @self
+
+#############################################range checker########################################## 
+#close range decider 
+MingHuaRangeBrain:
+  Skills:
+
+    # Close
+    - skill{s=MingHuaCloseRange} @self ?targetwithin{d=7}
+
+    # Everything else
+    - skill{s=MingHuaFarCheck} @self ?targetnotwithin{d=7}
+# mid range and long range decider 
+MingHuaFarCheck:
+  Skills:
+
+    # Medium
+    - skill{s=MingHuaMediumRange} @self ?targetwithin{d=15}
+
+    # Far
+    - skill{s=MingHuaFarRange} @self ?targetnotwithin{d=15}
+#range messages 
+MingHuaCloseRange:
+  Skills:
+    # - message{m="&e[Brain] Close Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaCloseStanceBrain} @self
+MingHuaMediumRange:
+  Skills:
+    # - message{m="&6[Brain] Medium Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaMediumStanceBrain} @self
+MingHuaFarRange:
+  Skills:
+    # - message{m="&9[Brain] Far Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaFarStanceBrain} @self
+########################################################### medium stance brain weights#############################################
+MingHuaCloseStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaAggressive 10,MingHuaBurst 4,MingHuaMobile 6} @self    # any u want , just change the respective category name 
+MingHuaMediumStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaMobile 7,MingHuaControl 8,MingHuaAggressive 5} @self
+MingHuaFarStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaChase 10,MingHuaControl 5} @self
+############################################################stances move selector#############################################
+MingHuaAggressive:
+  Skills:
+    # - message{m="&c[Stance] Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaAggressiveSingleBrain 10,MingHuaAggressiveDoubleBrain 6,MingHuaAggressiveComboBrain 3} @self        # any u want , just change the respective category name 
+
+MingHuaMobile:
+  Skills:
+    # - message{m="&b[Stance] Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaMobileSingleBrain 10,MingHuaMobileDoubleBrain 6,MingHuaMobileComboBrain 3} @self
+MingHuaChase:
+  Skills:
+    # - message{m="&3[Stance] Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaChaseSingleBrain 10,MingHuaChaseDoubleBrain 6,MingHuaChaseComboBrain 3} @self
+MingHuaControl:
+  Skills:
+    # - message{m="&3[Stance] Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaControlSingleBrain 10,MingHuaControlDoubleBrain 6,MingHuaControlComboBrain 3} @self
+MingHuaBurst:
+  Skills:
+    # - message{m="&3[Stance] Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaBurstSingleBrain 10,MingHuaBurstDoubleBrain 6,MingHuaBurstComboBrain 3} @self
+###########################################################Agressive Attack Types##################################
+MingHuaAggressiveSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 8,MingHuaIceScythe 7,MHWaterThrowBarrage 5,MingHuaTsunamiSlam 3,WaterAuraRelease 3} @self
+MingHuaAggressiveDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 8,MingHuaIceScythe 7,MHWaterThrow 5,MingHuaIcicleVolley 5} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 8,MingHuaIceScythe 7,MingHuaTsunamiSlam 4,MHWaterThrowBarrage 3} @self
+MingHuaAggressiveComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHbarrageholdvolleyscythecombo 5,MHsycthetusnamicombo 7,MHwatericebarragecombo 4} @self
+###########################################################Mobile Attack Types########################################
+MingHuaMobileSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 8,MingHuaCurrentRush 8,WaterSpoutSlam 5} @self
+MingHuaMobileDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 8,MingHuaCurrentRush 8,WaterSpoutSlam 5} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 5,MHWaterThrow 5,MingHuaIceScythe 4,MingHuaIcicleVolley 5} @self
+MingHuaMobileComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcombo 6,MHslamtentaclesythecombo 3,MHleapbarragecombo 5} @self
+###########################################################Control Attack Types########################################
+MingHuaControlSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 5,WaterBubblePrison 8,IceTrapSkill 6,WaterAuraRelease 5,MingHuaGlacialSurge 3} @self
+MingHuaControlDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 8,WaterBubblePrison 7,IceTrapSkill 6} @self
+    - delay 30
+    - randomskill{s=WaterAuraRelease 7,MingHuaGlacialSurge 5,MHWaterThrow 4,MingHuaIcicleVolley 4,MHWaterSlash 3} @self
+MingHuaControlComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsurgevolleysycthecombo 6,MHtrapslashbarragecombo 5,MHprisonvolleywhirltornadocombo 3} @self
+###########################################################Chase Attack Types########################################
+MingHuaChaseSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 6,MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 6} @self
+MingHuaChaseDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Double Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 6,MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 6} @self
+    - delay 20
+    - randomskill{s=MingHuaWaterTentacle 6,MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 6} @self
+MingHuaChaseComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcombo 6,MHslamtentaclesythecombo 3,MHleapbarragecombo 5} @self
+###########################################################Burst Attack Types########################################
+MingHuaBurstSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=Whirlpool 7,DripstoneRingAttack 6,MingHuaOctopusCascade 5,WaterTornadoAttack 4,MingHuaTsunamiSlam 4} @self
+MingHuaBurstDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=Whirlpool 7,WaterTornadoAttack 6} @self
+    - delay 40
+    - randomskill{s=MingHuaOctopusCascade 5,DripstoneRingAttack 5,MingHuaTsunamiSlam 5} @self
+MingHuaBurstComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsyctheslamcascadecombo 5,MHbarrageslashauratornadocombo 5,MHcurrentsurgeleapdripstonecombo 4} @self
+#######################################################Combos###################################################################
+###################################################chase/mobilitytypecombos##########################################################
+#### @ combo no 1.
+MHslamcurrentcombo: 
+   Skills:
+    - skill{s=WaterSpoutSlam} @self
+    - delay 33
+    - skill{s=MingHuaCurrentRush} @self
+### @ combo no 2.
+MHslamtentaclesythecombo: 
+   Skills:
+    - skill{s=WaterSpoutSlam} @self
+    - delay 40
+    - skill{s=MingHuaIceScythe} @self
+    
+### @ combo no 3.
+MHleapbarragecombo: 
+  Skills:
+    - skill{s=MingHuaHydroLeap} @self
+    - delay 15
+    - skill{s=MHWaterThrowBarrage} @self
+#####################################################aggressivetypecombos##################################################
+MHsycthetusnamicombo:
+     Skills:
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 20
+     - skill{s=MingHuaIceScythe} @self
+     - delay 12
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 12
+     - skill{s=MingHuaTsunamiSlam} @self
+MHbarrageholdvolleyscythecombo:
+     Skills:
+     - skill{s=MHWaterThrowBarrage} @self
+     - delay 36
+     - skill{s=MHWaterHold} @self
+     - delay 15
+     - skill{s=MingHuaIcicleVolley} @self
+     - delay 45
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 15
+     - skill{s=MingHuaIceScythe} @self
+MHwatericebarragecombo:
+     Skills:
+     - skill{s=MHWaterSlash} @self
+     - delay 12
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MingHuaIceScythe} @self
+     - delay 12 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterThrowBarrage} @self 
+############################################################controltypecombos##############################################
+MHsurgevolleysycthecombo:
+     Skills:
+     - skill{s=MingHuaGlacialSurge} @self
+     - delay 25
+     - skill{s=MingHuaIcicleVolley} @self
+     - delay 35
+     - skill{s=MingHuaIceScythe} @self
+MHtrapslashbarragecombo: 
+     Skills:
+     - skill{s=IceTrapSkill} @self
+     - delay 12
+     - skill{s=MHWaterThrowBarrage} @self
+     - delay 40 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterSlash} @self
+MHprisonvolleywhirltornadocombo:
+     Skills:
+     - skill{s=WaterBubblePrison} @self
+     - delay 12
+     - skill{s=MingHuaIcicleVolley} @self
+     - delay 35
+     - skill{s=Whirlpool} @self
+     - delay 35
+     - skill{s=WaterTornadoAttack} @self
+###########################################################Bursttypecombos####################################################
+MHsyctheslamcascadecombo:
+     Skills:
+     - skill{s=MingHuaIceScythe} @self
+     - delay 15
+     - skill{s=WaterSpoutSlam} @self
+     - delay 35
+     - skill{s=MingHuaOctopusCascade} @self
+MHbarrageslashauratornadocombo:
+     Skills:
+     - skill{s=MHWaterThrowBarrage} @self
+     - delay 36
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 10
+     - skill{s=MHWaterSlash} @self
+     - delay 12
+     - skill{s=WaterAuraRelease} @self
+     - delay 20
+     - skill{s=WaterTornadoAttack} @self
+MHcurrentsurgeleapdripstonecombo:
+     Skills:
+     - skill{s=MingHuaCurrentRush} @self
+     - delay 40
+     - skill{s=MingHuaGlacialSurge} @self
+     - delay 25
+     - skill{s=MHWaterSlash} @self
+     - delay 10
+     - skill{s=DripstoneRingAttack} @self
+######################################Hard BRAIN ################################################################
+
+# Phase 1 Brain (Slower 100-tick pacing)
+MingHuaBrainHard_Phase1:
+  Skills:
+    # - message{m="&e[Brain] phase 1"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardRangeBrain} @self ?stance{s=Phase1}
+
+# Phase 2 Brain (Faster 60-tick pacing)
+MingHuaBrainHard_Phase2:
+  Skills:
+    # - message{m="&6[Brain] Phase 2"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardRangeBrain} @self ?stance{s=Phase2}
+
+MingHuaHardUpdatePhase:
+  Skills:
+    - skill{s=MingHuaPhase2Transition} @self ?health{h=<200} ?stance{s=Phase1}
+#############################################Hard range checker########################################## 
+#close range decider 
+MingHuaHardRangeBrain:
+  Skills:
+
+    # Close
+    - skill{s=MingHuaHardCloseRange} @self ?targetwithin{d=7}
+
+    # Everything else
+    - skill{s=MingHuaHardFarCheck} @self ?targetnotwithin{d=7}
+# mid range and long range decider 
+MingHuaHardFarCheck:
+  Skills:
+
+    # Medium
+    - skill{s=MingHuaHardMediumRange} @self ?targetwithin{d=15}
+
+    # Far
+    - skill{s=MingHuaHardFarRange} @self ?targetnotwithin{d=15}
+#range messages 
+MingHuaHardCloseRange:
+  Skills:
+    # - message{m="&e[Brain] Close Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardCloseStanceBrain} @self
+MingHuaHardMediumRange:
+  Skills:
+    # - message{m="&6[Brain] Medium Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardMediumStanceBrain} @self
+MingHuaHardFarRange:
+  Skills:
+    # - message{m="&9[Brain] Far Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardFarStanceBrain} @self
+########################################################### Hard stance brain weights#############################################
+MingHuaHardCloseStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaHardAggressive 10,MingHuaHardBurst 4,MingHuaHardMobile 6} @self
+MingHuaHardMediumStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaHardMobile 7,MingHuaHardControl 8,MingHuaHardAggressive 5} @self
+MingHuaHardFarStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaHardChase 10,MingHuaHardControl 5} @self
+############################################################Hard stances move selector#############################################
+MingHuaHardAggressive:
+  Skills:
+    # - message{m="&c[Stance] Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaAggressivehardSingleBrain 4,MingHuaAggressivehardDoubleBrain 8,MingHuaAggressivehardComboBrain 6} @self
+
+MingHuaHardMobile:
+  Skills:
+    # - message{m="&b[Stance] Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaMobilehardSingleBrain 4,MingHuaMobilehardDoubleBrain 8,MingHuaMobilehardComboBrain 6} @self
+MingHuaHardChase:
+  Skills:
+    # - message{m="&3[Stance] Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaChasehardSingleBrain 4,MingHuaChasehardDoubleBrain 8,MingHuaChasehardComboBrain 6} @self
+MingHuaHardControl:
+  Skills:
+    # - message{m="&3[Stance] Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaControlhardSingleBrain 4,MingHuaControlhardDoubleBrain 8,MingHuaControlhardComboBrain 6} @self
+MingHuaHardBurst:
+  Skills:
+    # - message{m="&3[Stance] Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaBursthardSingleBrain 4,MingHuaBursthardDoubleBrain 8,MingHuaBursthardComboBrain 6} @self
+
+###########################################################Hard Agressive Attack Types##################################
+MingHuaAggressivehardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashHard 6,MingHuaIceScythe 3,MingHuaIceScytheHard 6,MHWaterThrowBarrage 5,MHWaterThrowBarrageHard 6,MingHuaTsunamiSlam 3,WaterAuraRelease 3,MingHuaTsunamiSlamHard 5,WaterAuraReleaseHard 5} @self
+MingHuaAggressivehardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashHard 6,MingHuaIceScythe 3,MHWaterThrow 3,MHWaterThrowBarrageHard 6,MingHuaIcicleVolley 3,MingHuaIcicleVolleyHard 6} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 3,MingHuaIceScythe 3,MHWaterSlashHard 5,MingHuaTsunamiSlam 3,MingHuaIceScytheHard 5,MHWaterThrowBarrage 3} @self
+MingHuaAggressivehardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHbarrageholdvolleyscythecomboHard 5,MHsycthetusnamicomboHard 7,MHwatericebarragecomboHard 4} @self
+###########################################################Hard Mobile Attack Types########################################
+MingHuaMobilehardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+MingHuaMobilehardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashHard 6,MHWaterThrow 3,MingHuaIceScythe 3,MingHuaIcicleVolley 3,MingHuaIcicleVolleyHard 5} @self
+MingHuaMobilehardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcomboHard 6,MHslamtentaclesythecomboHard 3,MHleapbarragecomboHard 5} @self
+###########################################################Hard Control Attack Types########################################
+MingHuaControlhardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 3,MHWaterHoldHard 5,WaterBubblePrison 3,IceTrapSkill 3,WaterAuraRelease 3,MingHuaGlacialSurge 3,WaterBubblePrisonHard 6,IceTrapSkillHard 6,WaterAuraReleaseHard 6,MingHuaGlacialSurgeHard 3} @self
+MingHuaControlhardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 3,WaterBubblePrison 3,IceTrapSkill 3,MHWaterHoldHard 6,WaterBubblePrisonHard 6,IceTrapSkillHard 6} @self
+    - delay 30
+    - randomskill{s=WaterAuraRelease 3,MingHuaGlacialSurge 3,MHWaterThrow 4,MingHuaIcicleVolley 4,MHWaterSlash 4,MHWaterSlashHard 6,MingHuaIcicleVolleyHard 5} @self
+MingHuaControlhardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsurgevolleysycthecomboHard 6,MHtrapslashbarragecomboHard 5,MHprisonvolleywhirltornadocomboHard 3} @self
+###########################################################Hard Chase Attack Types########################################
+MingHuaChasehardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+MingHuaChasehardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Double Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+    - delay 20
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+MingHuaChasehardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcomboHard 6,MHslamtentaclesythecomboHard 3,MHleapbarragecomboHard 5} @self
+###########################################################Hard Burst Attack Types########################################
+MingHuaBursthardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=Whirlpool 3,DripstoneRingAttack 3,MingHuaOctopusCascade 4,WaterTornadoAttack 4,MingHuaTsunamiSlam 4,WhirlpoolHard 6,DripstoneRingAttackHard 6,MingHuaOctopusCascadeHard 5,WaterTornadoAttackHard 5,MingHuaTsunamiSlamHard 5} @self
+MingHuaBursthardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=WhirlpoolHard 7,WaterTornadoAttackHard 6} @self
+    - delay 40
+    - randomskill{s=MingHuaOctopusCascadeHard 5,DripstoneRingAttackHard 5,MingHuaTsunamiSlamHard 5} @self
+MingHuaBursthardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsyctheslamcascadecomboHard 5,MHbarrageslashauratornadocomboHard 5,MHcurrentsurgeleapdripstonecomboHard 4} @self
+######################################################## Hard combos #########################################################################
+###################################################Hard chase/mobilitytypecombos##########################################################
+#### @ combo no 1.
+MHslamcurrentcomboHard: 
+   Skills:
+    - skill{s=WaterSpoutSlamHard} @self
+    - delay 32
+    - skill{s=MingHuaCurrentRushHard} @self
+### @ combo no 2.
+MHslamtentaclesythecomboHard: 
+   Skills:
+    - skill{s=WaterSpoutSlamHard} @self
+    - delay 32
+    - skill{s=MingHuaIceScytheHard} @self
+    
+### @ combo no 3.
+MHleapbarragecomboHard: 
+  Skills:
+    - skill{s=MingHuaHydroLeap} @self
+    - delay 15
+    - skill{s=MHWaterThrowBarrageHard} @self
+#####################################################aggressivetypecombos##################################################
+MHsycthetusnamicomboHard:
+     Skills:
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 20
+     - skill{s=MingHuaIceScytheHard} @self
+     - delay 12
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 12
+     - skill{s=MingHuaTsunamiSlamHard} @self
+MHbarrageholdvolleyscythecomboHard:
+     Skills:
+     - skill{s=MHWaterThrowBarrageHard} @self
+     - delay 36
+     - skill{s=MHWaterHoldHard} @self
+     - delay 15
+     - skill{s=MingHuaIcicleVolleyHard} @self
+     - delay 45
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 15
+     - skill{s=MingHuaIceScytheHard} @self
+MHwatericebarragecomboHard:
+     Skills:
+     - skill{s=MHWaterSlashHard} @self
+     - delay 12
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MingHuaIceScytheHard} @self
+     - delay 12 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterThrowBarrageHard} @self 
+############################################################controltypecombos##############################################
+MHsurgevolleysycthecomboHard:
+     Skills:
+     - skill{s=MingHuaGlacialSurgeHard} @self
+     - delay 25
+     - skill{s=MingHuaIcicleVolleyHard} @self
+     - delay 35
+     - skill{s=MingHuaIceScytheHard} @self
+MHtrapslashbarragecomboHard: 
+     Skills:
+     - skill{s=IceTrapSkillHard} @self
+     - delay 12
+     - skill{s=MHWaterThrowBarrageHard} @self
+     - delay 40
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterSlashHard} @self
+MHprisonvolleywhirltornadocomboHard:
+     Skills:
+     - skill{s=WaterBubblePrisonHard} @self
+     - delay 12
+     - skill{s=MingHuaIcicleVolleyHard} @self
+     - delay 35
+     - skill{s=WhirlpoolHard} @self
+     - delay 35
+     - skill{s=WaterTornadoAttackHard} @self
+###########################################################Bursttypecombos####################################################
+MHsyctheslamcascadecomboHard:
+     Skills:
+     - skill{s=MingHuaIceScytheHard} @self
+     - delay 15
+     - skill{s=WaterSpoutSlamHard} @self
+     - delay 36
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 10
+     - skill{s=MingHuaOctopusCascadeHard} @self
+MHbarrageslashauratornadocomboHard:
+     Skills:
+     - skill{s=MHWaterThrowBarrageHard} @self
+     - delay 36
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 10
+     - skill{s=MHWaterSlashHard} @self
+     - delay 12
+     - skill{s=WaterAuraReleaseHard} @self
+     - delay 20
+     - skill{s=WaterTornadoAttackHard} @self
+MHcurrentsurgeleapdripstonecomboHard:
+     Skills:
+     - skill{s=MingHuaCurrentRushHard} @self
+     - delay 40
+     - skill{s=MingHuaGlacialSurgeHard} @self
+     - delay 25
+     - skill{s=MHWaterSlashHard} @self
+     - delay 10
+     - skill{s=DripstoneRingAttackHard} @self
+######################################Easy BRAIN ################################################################
+
+# Phase 1 Brain (Slower 100-tick pacing)
+MingHuaBrainEasy_Phase1:
+  Skills:
+    # - message{m="&e[Brain] phase 1"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyRangeBrain} @self ?stance{s=Phase1}
+
+# Phase 2 Brain (Faster 60-tick pacing)
+MingHuaBrainEasy_Phase2:
+  Skills:
+    # - message{m="&6[Brain] Phase 2"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyRangeBrain} @self ?stance{s=Phase2}
+
+
+# Health Check (<40% HP triggers Phase 2)
+MingHuaEasyUpdatePhase:
+  Skills:
+    - skill{s=MingHuaPhase2Transition} @self ?health{h=<40} ?stance{s=Phase1}
+
+#############################################Easy range checker########################################## 
+#close range decider 
+MingHuaEasyRangeBrain:
+  Skills:
+
+    # Close
+    - skill{s=MingHuaEasyCloseRange} @self ?targetwithin{d=7}
+
+    # Everything else
+    - skill{s=MingHuaEasyFarCheck} @self ?targetnotwithin{d=7}
+# mid range and long range decider 
+MingHuaEasyFarCheck:
+  Skills:
+
+    # Medium
+    - skill{s=MingHuaEasyMediumRange} @self ?targetwithin{d=15}
+
+    # Far
+    - skill{s=MingHuaEasyFarRange} @self ?targetnotwithin{d=15}
+#range messages 
+MingHuaEasyCloseRange:
+  Skills:
+    # - message{m="&e[Brain] Close Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyCloseStanceBrain} @self
+MingHuaEasyMediumRange:
+  Skills:
+    # - message{m="&6[Brain] Medium Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyMediumStanceBrain} @self
+MingHuaEasyFarRange:
+  Skills:
+    # - message{m="&9[Brain] Far Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyFarStanceBrain} @self
+########################################################### Easy stance brain weights#############################################
+MingHuaEasyCloseStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaEasyAggressive 10,MingHuaEasyBurst 4,MingHuaEasyMobile 6} @self
+MingHuaEasyMediumStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaEasyMobile 7,MingHuaEasyControl 8,MingHuaEasyAggressive 5} @self
+MingHuaEasyFarStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaEasyChase 10,MingHuaEasyControl 5} @self
+############################################################stances move selector#############################################
+MingHuaEasyAggressive:
+  Skills:
+    # - message{m="&c[Stance] Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyAggressiveSingleBrain 10,MingHuaEasyAggressiveDoubleBrain 6,MingHuaEasyAggressiveComboBrain 2} @self
+
+MingHuaEasyMobile:
+  Skills:
+    # - message{m="&b[Stance] Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyMobileSingleBrain 10,MingHuaEasyMobileDoubleBrain 6,MingHuaEasyMobileComboBrain 2} @self
+MingHuaEasyChase:
+  Skills:
+    # - message{m="&3[Stance] Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyChaseSingleBrain 10,MingHuaEasyChaseDoubleBrain 6,MingHuaEasyChaseComboBrain 2} @self
+MingHuaEasyControl:
+  Skills:
+    # - message{m="&3[Stance] Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyControlSingleBrain 10,MingHuaEasyControlDoubleBrain 6,MingHuaEasyControlComboBrain 2} @self
+MingHuaEasyBurst:
+  Skills:
+    # - message{m="&3[Stance] Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyBurstSingleBrain 10,MingHuaEasyBurstDoubleBrain 6,MingHuaEasyBurstComboBrain 2} @self
+###########################################################Easy Agressive Attack Types##################################
+MingHuaEasyAggressiveSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashEasy 6,MingHuaIceScythe 3,MingHuaIceScytheEasy 6,MHWaterThrowBarrage 5,MHWaterThrowBarrageEasy 6,MingHuaTsunamiSlam 3,WaterAuraRelease 3,MingHuaTsunamiSlamEasy 5,WaterAuraReleaseEasy 5} @self
+MingHuaEasyAggressiveDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashEasy 6,MingHuaIceScythe 3,MHWaterThrow 3,MHWaterThrowBarrageEasy 6,MingHuaIcicleVolley 3,MingHuaIcicleVolleyEasy 6} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashEasy 5,MingHuaTsunamiSlam 3,MingHuaIceScytheEasy 5,MHWaterThrowBarrage 3} @self
+MingHuaEasyAggressiveComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHbarrageholdvolleyscythecomboEasy 5,MHsycthetusnamicomboEasy 7,MHwatericebarragecomboEasy 4} @self
+###########################################################Easy Mobile Attack Types########################################
+MingHuaEasyMobileSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+MingHuaEasyMobileDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashEasy 6,MHWaterThrow 3,MingHuaIceScythe 3,MingHuaIcicleVolley 3,MingHuaIcicleVolleyEasy 5} @self
+MingHuaEasyMobileComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcomboEasy 6,MHslamtentaclesythecomboEasy 3,MHleapbarragecomboEasy 5} @self
+###########################################################Easy Control Attack Types########################################
+MingHuaEasyControlSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 3,MHWaterHoldEasy 5,WaterBubblePrison 3,IceTrapSkill 3,WaterAuraRelease 3,MingHuaGlacialSurge 3,WaterBubblePrisonEasy 6,IceTrapSkillEasy 6,WaterAuraReleaseEasy 6,MingHuaGlacialSurgeEasy 3} @self
+MingHuaEasyControlDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 3,WaterBubblePrison 3,IceTrapSkill 3,MHWaterHoldEasy 6,WaterBubblePrisonEasy 6,IceTrapSkillEasy 6} @self
+    - delay 30
+    - randomskill{s=WaterAuraRelease 3,MingHuaGlacialSurge 3,MHWaterThrow 4,MingHuaIcicleVolley 4,MHWaterSlash 4,MHWaterSlashEasy 6,MingHuaIcicleVolleyEasy 5} @self
+MingHuaEasyControlComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsurgevolleysycthecomboEasy 6,MHtrapslashbarragecomboEasy 5,MHprisonvolleywhirltornadocomboEasy 3} @self
+###########################################################Easy Chase Attack Types########################################
+MingHuaEasyChaseSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+MingHuaEasyChaseDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Double Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+    - delay 20
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+MingHuaEasyChaseComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcomboEasy 6,MHslamtentaclesythecomboEasy 3,MHleapbarragecomboEasy 5} @self
+###########################################################Easy Burst Attack Types########################################
+MingHuaEasyBurstSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=Whirlpool 3,DripstoneRingAttack 3,MingHuaOctopusCascade 4,WaterTornadoAttack 4,MingHuaTsunamiSlam 4,WhirlpoolEasy 6,DripstoneRingAttackEasy 6,MingHuaOctopusCascadeEasy 5,WaterTornadoAttackEasy 5,MingHuaTsunamiSlamEasy 5} @self
+MingHuaEasyBurstDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=WhirlpoolEasy 7,WaterTornadoAttackEasy 6} @self
+    - delay 40
+    - randomskill{s=MingHuaOctopusCascadeEasy 5,DripstoneRingAttackEasy 5,MingHuaTsunamiSlamEasy 5} @self
+MingHuaEasyBurstComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsyctheslamcascadecomboEasy 5,MHbarrageslashauratornadocomboEasy 5,MHcurrentsurgeleapdripstonecomboEasy 4} @self
+#######################################################Combos###################################################################
+###################################################chase/mobilitytypecombos##########################################################
+#### @ combo no 1.
+MHslamcurrentcomboEasy: 
+   Skills:
+    - skill{s=WaterSpoutSlamEasy} @self
+    - delay 33
+    - skill{s=MingHuaCurrentRushEasy} @self
+### @ combo no 2.
+MHslamtentaclesythecomboEasy: 
+   Skills:
+    - skill{s=WaterSpoutSlamEasy} @self
+    - delay 40
+    - skill{s=MingHuaIceScytheEasy} @self
+    
+### @ combo no 3.
+MHleapbarragecomboEasy: 
+  Skills:
+    - skill{s=MingHuaHydroLeap} @self
+    - delay 15
+    - skill{s=MHWaterThrowBarrageEasy} @self
+#####################################################aggressivetypecombos##################################################
+MHsycthetusnamicomboEasy:
+     Skills:
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 20
+     - skill{s=MingHuaIceScytheEasy} @self
+     - delay 12
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 12
+     - skill{s=MingHuaTsunamiSlamEasy} @self
+MHbarrageholdvolleyscythecomboEasy:
+     Skills:
+     - skill{s=MHWaterThrowBarrageEasy} @self
+     - delay 36
+     - skill{s=MHWaterHoldEasy} @self
+     - delay 15
+     - skill{s=MingHuaIcicleVolleyEasy} @self
+     - delay 45
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 15
+     - skill{s=MingHuaIceScytheEasy} @self
+MHwatericebarragecomboEasy:
+     Skills:
+     - skill{s=MHWaterSlashEasy} @self
+     - delay 12
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MingHuaIceScytheEasy} @self
+     - delay 12 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterThrowBarrageEasy} @self 
+############################################################controltypecombos##############################################
+MHsurgevolleysycthecomboEasy:
+     Skills:
+     - skill{s=MingHuaGlacialSurgeEasy} @self
+     - delay 25
+     - skill{s=MingHuaIcicleVolleyEasy} @self
+     - delay 35
+     - skill{s=MingHuaIceScytheEasy} @self
+MHtrapslashbarragecomboEasy: 
+     Skills:
+     - skill{s=IceTrapSkillEasy} @self
+     - delay 12
+     - skill{s=MHWaterThrowBarrageEasy} @self
+     - delay 40 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterSlashEasy} @self
+MHprisonvolleywhirltornadocomboEasy:
+     Skills:
+     - skill{s=WaterBubblePrisonEasy} @self
+     - delay 12
+     - skill{s=MingHuaIcicleVolleyEasy} @self
+     - delay 35
+     - skill{s=WhirlpoolEasy} @self
+     - delay 35
+     - skill{s=WaterTornadoAttackEasy} @self
+###########################################################Bursttypecombos####################################################
+MHsyctheslamcascadecomboEasy:
+     Skills:
+     - skill{s=MingHuaIceScytheEasy} @self
+     - delay 15
+     - skill{s=WaterSpoutSlamEasy} @self
+     - delay 35
+     - skill{s=MingHuaOctopusCascadeEasy} @self
+MHbarrageslashauratornadocomboEasy:
+     Skills:
+     - skill{s=MHWaterThrowBarrageEasy} @self
+     - delay 36
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 10
+     - skill{s=MHWaterSlashEasy} @self
+     - delay 12
+     - skill{s=WaterAuraReleaseEasy} @self
+     - delay 20
+     - skill{s=WaterTornadoAttackEasy} @self
+MHcurrentsurgeleapdripstonecomboEasy:
+     Skills:
+     - skill{s=MingHuaCurrentRushEasy} @self
+     - delay 40
+     - skill{s=MingHuaGlacialSurgeEasy} @self
+     - delay 25
+     - skill{s=MHWaterSlashEasy} @self
+     - delay 10
+     - skill{s=DripstoneRingAttackEasy} @self
+# u can create ur own combos and skills , replace the names and set ur delays      
