@@ -1,0 +1,3072 @@
+#=================================
+# skills and brain
+#================================
+
+#leash like move to pull the player towards the boss 
+MingHuaWaterTentacle:
+  Conditions:
+    - targetwithin 15
+  Skills:
+    # Dialogue at chance(to not clutter)
+    - message{cooldown=15;m="<caster.name><&co> &bCome here, Weakling!"} @PlayersInRadius{r=40} 0.35
+    - potion{type=SLOW;duration=15;level=10} @self
+    - sound{s=entity.player.swim;v=1.5;p=0.6} @self
+    - sound{s=item.bucket.empty;v=1.5;p=0.8} @self
+    #whiplike
+    - particle{p=dust;color=#00BFFF;amount=20;hS=0.3;vS=0.3} @target
+    - particle{p=falling_water;amount=40;hS=1;vS=1} @self
+    - particle{p=splash;amount=60;hS=1.2;vS=1.2} @self
+    - delay 10
+    # Impact
+    - sound{s=entity.hostile.splash;v=1.7;p=0.9} @self
+    - damage{amount=10} @PlayersInRadius{r=15}
+    - velocity{x=0;y=0.35;z=2.8;mode=ADD;relative=true} @PlayersInRadius{r=15}
+
+#slash type ability(rework of old[added ice sounds and freezing impacts])
+MingHuaIceScythe:
+  Conditions:
+    - targetwithin 8
+  Skills:
+    # Dialogue
+    - message{cooldown=12;m="<caster.name><&co> &bShatter!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=block.glass.break;v=1.5;p=0.6} @self
+    - sound{s=block.powder_snow.break;v=1.8;p=0.5} @self
+    # Particle Slash Arc Sweep
+    - slash{onPoint=MHIceSlashTick;oh=MHIceSlashHit;y=0.5;FromOrigin=true;w=3;fo=0.5;x=0;h=2;yaw=0;d=4;roll=45;r=2.0;a=120} @forward
+    - slash{onPoint=MHIceSlashTick;oh=MHIceSlashHit;y=0.5;FromOrigin=true;w=3;fo=0.5;x=0;h=2;yaw=0;d=4;roll=135;r=2.0;a=120} @forward
+    - delay 4
+    # Impact 
+    - sound{s=entity.player.attack.sweep;v=1.6;p=0.7} @self
+    - sound{s=block.glass.break;v=1.8;p=1.2} @self
+    - potion{type=SLOW;duration=60;level=3} @PlayersInRadius{r=6}
+    - velocity{x=0;y=0.2;z=-1.2;mode=ADD;relative=true} @PlayersInRadius{r=6}
+    - freeze{ticks=140} @PlayersInRadius{r=6}
+MHIceSlashTick:
+  Skills:
+    # particles 
+    - particle{particle=dust;color=#00BFFF;amount=3;hS=0.1;vS=0.1} @origin
+    - particle{particle=dust;color=#AEEEEE;amount=3;hS=0.1;vS=0.1} @origin
+    - particle{particle=snowflake;amount=2;hS=0.1;vS=0.1;speed=0.05} @origin
+    - sound{s=block.water.ambient;v=0.4;p=1.2} @origin
+MHIceSlashHit:
+  Skills:
+    - damage{amount=18;ignoreArmor=false} @EntitiesInRadius{r=2;ignore=caster}
+    - particle{particle=item_snowball;amount=15;hS=0.5;vS=0.5;speed=0.1} @origin
+    - sound{s=block.powder_snow.break;v=1.2;p=1.0} @origin
+    - freeze{ticks=140} @EntitiesInRadius{r=2;ignore=caster}
+# ice sythe hard
+MingHuaIceScytheHard:
+  Conditions:
+    - targetwithin 10
+  Skills:
+    # Dialogue & Audio
+    - message{cooldown=8;m="<caster.name><&co> &bSHATTER INTO ASHES!"} @PlayersInRadius{r=35} 0.35
+    - sound{s=block.glass.break;v=2.0;p=0.5} @self
+    - sound{s=block.powder_snow.break;v=2.0;p=0.4} @self
+    # Triple Cross Slash Arc (45°, 90°, 135°)
+    - slash{onPoint=MHIceSlashTickHard;oh=MHIceSlashHitHard;y=0.5;FromOrigin=true;w=4;fo=0.5;x=0;h=2;yaw=0;d=4;roll=45;r=2.5;a=140} @forward
+    - slash{onPoint=MHIceSlashTickHard;oh=MHIceSlashHitHard;y=0.5;FromOrigin=true;w=4;fo=0.5;x=0;h=2;yaw=0;d=4;roll=90;r=2.5;a=140} @forward
+    - slash{onPoint=MHIceSlashTickHard;oh=MHIceSlashHitHard;y=0.5;FromOrigin=true;w=4;fo=0.5;x=0;h=2;yaw=0;d=4;roll=135;r=2.5;a=140} @forward    
+    - delay 4
+    # Impact Burst & Hard CC
+    - sound{s=entity.player.attack.sweep;v=2.0;p=0.6} @self
+    - sound{s=block.glass.break;v=2.0;p=1.5} @self
+    - potion{type=SLOW;duration=100;level=4} @PlayersInRadius{r=8}
+    - potion{type=WITHER;duration=60;level=1} @EntitiesInRadius{r=3.5;ignore=caster}
+    - velocity{x=0;y=0.3;z=-1.8;mode=ADD;relative=true} @PlayersInRadius{r=8}
+    - freeze{ticks=200} @PlayersInRadius{r=8}
+MHIceSlashTickHard:
+  Skills:
+    # Richer particles (dust + snow + soul fire flame for dark ice feel)
+    - particle{particle=dust;color=#00BFFF;amount=5;hS=0.15;vS=0.15} @origin
+    - particle{particle=dust;color=#00008B;amount=5;hS=0.15;vS=0.15} @origin
+    - particle{particle=snowflake;amount=4;hS=0.2;vS=0.2;speed=0.08} @origin
+    - sound{s=block.water.ambient;v=0.6;p=1.4} @origin
+MHIceSlashHitHard:
+  Skills:
+    - damage{amount=20;ignoreArmor=false} @EntitiesInRadius{r=2.5;ignore=caster}
+    - particle{particle=item_snowball;amount=25;hS=0.8;vS=0.8;speed=0.2} @origin
+    - sound{s=block.powder_snow.break;v=1.5;p=0.8} @origin
+    - freeze{ticks=200} @EntitiesInRadius{r=2.5;ignore=caster}
+
+# dash towards players 
+MingHuaHydroLeap:
+  Conditions:
+    - targetwithin{d=22} true
+  Skills:
+    # Dialogue
+    - message{cooldown=12;m="<caster.name><&co> &bYou can't outrun the current!"} @PlayersInRadius{r=30} 0.35
+    - potion{type=SLOW;duration=10;level=10} @self
+    - sound{s=entity.player.swim;v=1.6;p=1.2} @self
+    - sound{s=item.bucket.empty;v=1.5;p=0.5} @self
+    # beam particles
+    - particleline{p=dust;color=#00BFFF;amount=30;fromSelf=true} @target
+    - particleline{p=falling_water;amount=25;fromSelf=true} @target
+    # Teleport
+    - teleport{spreadHorizontal=0;spreadVertical=0} @TargetLocation
+    - delay 5
+    # Impact
+    - skill{s=MingHuaHydroLeapImpact} @self
+    
+MingHuaHydroLeapImpact:
+  Skills:
+    - sound{s=entity.hostile.splash;v=1.8;p=0.8} @self
+    - sound{s=block.water.ambient;v=1.5;p=0.6} @self
+    - particle{p=splash;amount=80;hS=2.0;vS=0.5;speed=0.2} @self
+    - particlering{p=falling_water;radius=3.0;points=16;amount=1} @self
+    - damage{amount=12} @PlayersInRadius{r=4}
+#Easy Ice Scythe
+MingHuaIceScytheEasy:
+  Conditions:
+    - targetwithin 8
+  Skills:
+    # Dialogue
+    - message{cooldown=12;m="<caster.name><&co> &bShatter!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=block.glass.break;v=1.5;p=0.6} @self
+    - sound{s=block.powder_snow.break;v=1.8;p=0.5} @self
+    # Particle Slash Arc Sweep
+    - slash{onPoint=MHIceSlashTickEasy;oh=MHIceSlashHitEasy;y=0.5;FromOrigin=true;w=3;fo=0.5;x=0;h=2;yaw=0;d=4;roll=45;r=2.0;a=120} @forward
+    - slash{onPoint=MHIceSlashTickEasy;oh=MHIceSlashHitEasy;y=0.5;FromOrigin=true;w=3;fo=0.5;x=0;h=2;yaw=0;d=4;roll=135;r=2.0;a=120} @forward
+    - delay 4
+    # Impact 
+    - sound{s=entity.player.attack.sweep;v=1.6;p=0.7} @self
+    - sound{s=block.glass.break;v=1.8;p=1.2} @self
+    - potion{type=SLOW;duration=40;level=1} @PlayersInRadius{r=6}
+    - velocity{x=0;y=0.2;z=-1.2;mode=ADD;relative=true} @PlayersInRadius{r=6}
+    - freeze{ticks=60} @PlayersInRadius{r=6}
+MHIceSlashTickEasy:
+  Skills:
+    # particles 
+    - particle{particle=dust;color=#00BFFF;amount=3;hS=0.1;vS=0.1} @origin
+    - particle{particle=dust;color=#AEEEEE;amount=3;hS=0.1;vS=0.1} @origin
+    - particle{particle=snowflake;amount=2;hS=0.1;vS=0.1;speed=0.05} @origin
+    - sound{s=block.water.ambient;v=0.4;p=1.2} @origin
+MHIceSlashHitEasy:
+  Skills:
+    - damage{amount=9;ignoreArmor=false} @EntitiesInRadius{r=2;ignore=caster}
+    - particle{particle=item_snowball;amount=15;hS=0.5;vS=0.5;speed=0.1} @origin
+    - sound{s=block.powder_snow.break;v=1.2;p=1.0} @origin
+    - freeze{ticks=60} @EntitiesInRadius{r=2;ignore=caster}
+
+# Octapus type ability 8 direction
+MingHuaOctopusCascade:
+  Conditions:
+    - targetwithin{d=22} true
+  Skills:
+    # Dialogue
+    - message{cooldown=20;m="<caster.name><&co> &bYou cannot withstand the full force of the ocean!"} @PlayersInRadius{r=40} 0.35
+    - potion{type=SLOW;duration=60;level=10} @self
+    - sound{s=entity.elder_guardian.curse;v=1.2;p=1.2} @self
+    - sound{s=block.respawn_anchor.charge;v=1.5;p=0.6} @self
+    # sphere charge 
+    # inner
+    - particlesphere{particle=dust;color=#00BFFF;radius=2.0;amount=100} @self
+    - particlesphere{particle=falling_water;radius=1.8;amount=60} @self
+    - delay 10
+    # middle
+    - sound{s=block.respawn_anchor.charge;v=1.8;p=0.9} @self
+    - particlesphere{particle=dust;color=#00D5FF;radius=3.0;amount=140} @self
+    - particlesphere{particle=splash;radius=2.8;amount=80} @self
+    - delay 10    
+    # outer
+    - sound{s=block.respawn_anchor.charge;v=2.0;p=1.3} @self
+    - particlesphere{particle=dust;color=#00FFFF;radius=4.0;amount=180} @self
+    - particlesphere{particle=falling_water;radius=3.8;amount=120} @self
+    - particlering{p=splash;radius=4.0;points=28;amount=2} @self
+    - delay 10
+    # Explosion
+    - sound{s=entity.generic.explode;v=1.4;p=1.2} @self
+    - sound{s=entity.hostile.splash;v=1.8;p=0.7} @self
+    - particle{p=splash;amount=180;hS=3.5;vS=3.5;speed=0.4} @self
+    - particle{p=dust;color=#00BFFF;amount=150;hS=3.5;vS=3.5} @self
+    - particle{p=falling_water;amount=120;hS=3.0;vS=3.0} @self
+    - delay 2
+    # bullets 
+    - projectile{onTick=OctopusBulletTick;onHit=OctopusBulletHit;v=16;i=1;mr=15} @Ring{r=15;p=16}
+    - delay 10
+    # Impact
+    - sound{s=item.bucket.empty;v=1.8;p=0.5} @self
+    - particle{p=splash;amount=150;hS=4.0;vS=1.5;speed=0.3} @self
+    - particle{p=falling_water;amount=100;hS=3.0;vS=2.0} @self
+    - damage{amount=22} @PlayersInRadius{r=8}
+    - potion{type=SLOW;duration=80;level=2} @PlayersInRadius{r=7}
+    - velocity{x=0;y=0.5;z=0;mode=ADD} @PlayersInRadius{r=7}
+OctopusBulletTick:
+  Skills:
+    - particle{p=dust;color=#00BFFF;amount=4;hS=0.1;vS=0.1} @origin
+    - particle{p=splash;amount=3;hS=0.1;vS=0.1} @origin
+OctopusBulletHit:
+  Skills:
+    - damage{amount=10} @EntitiesInRadius{r=3;ignore=caster}
+    - sound{s=entity.hostile.splash;v=1.2;p=1.2} @origin
+    - particle{p=splash;amount=25;hS=0.8;vS=0.8} @origin
+# hard version 
+MingHuaOctopusCascadeHard:
+  Conditions:
+    - targetwithin{d=25} true
+  Skills:
+    # Dialogue & Audio
+    - message{cooldown=15;m="<caster.name><&co> &bDROWN IN THE BOTTOMLESS ABYSS!"} @PlayersInRadius{r=50} 0.35
+    - potion{type=SLOW;duration=40;level=10} @self
+    - sound{s=entity.elder_guardian.curse;v=1.8;p=0.8} @self
+    - sound{s=block.respawn_anchor.charge;v=2.0;p=0.5} @self
+    
+    # Sphere Charge Phase 1 (Inner)
+    - particlesphere{particle=dust;color=#00008B;radius=2.2;amount=120} @self
+    - particlesphere{particle=falling_water;radius=2.0;amount=80} @self
+    - delay 6
+    
+    # Sphere Charge Phase 2 (Middle)
+    - sound{s=block.respawn_anchor.charge;v=2.0;p=0.8} @self
+    - particlesphere{particle=dust;color=#00BFFF;radius=3.5;amount=180} @self
+    - particlesphere{particle=splash;radius=3.2;amount=100} @self
+    - delay 6  
+    
+    # Sphere Charge Phase 3 (Outer - Maximum Overload)
+    - sound{s=block.respawn_anchor.charge;v=2.0;p=1.2} @self
+    - particlesphere{particle=dust;color=#00FFFF;radius=4.8;amount=250} @self
+    - particlesphere{particle=falling_water;radius=4.5;amount=160} @self
+    - particlering{p=splash;radius=4.8;points=36;amount=3} @self
+    - delay 6
+    
+    # Main Explosion
+    - sound{s=entity.generic.explode;v=2.0;p=0.8} @self
+    - sound{s=entity.hostile.splash;v=2.0;p=0.5} @self
+    - particle{p=splash;amount=250;hS=4.5;vS=4.5;speed=0.5} @self
+    - particle{p=dust;color=#00008B;amount=200;hS=4.5;vS=4.5} @self
+    - particle{p=falling_water;amount=180;hS=4.0;vS=4.0} @self
+    - delay 2
+    
+    # Projectile Ring Scatter (24 Bullets)
+    - projectile{onTick=OctopusBulletTickHard;onHit=OctopusBulletHitHard;v=18;i=1;mr=18} @Ring{r=18;p=24}
+    - delay 6
+    
+    # Radial Shockwave Impact
+    - sound{s=item.bucket.empty;v=2.0;p=0.4} @self
+    - particle{p=splash;amount=200;hS=5.0;vS=2.0;speed=0.4} @self
+    - particle{p=falling_water;amount=150;hS=4.0;vS=3.0} @self
+    - damage{amount=34} @PlayersInRadius{r=10}
+    - potion{type=SLOW;duration=100;level=4} @PlayersInRadius{r=10}
+    - potion{type=BLINDNESS;duration=40;level=0} @PlayersInRadius{r=10}
+    - velocity{x=0;y=1.2;z=0;mode=ADD} @PlayersInRadius{r=10}
+
+OctopusBulletTickHard:
+  Skills:
+    - particle{p=dust;color=#00008B;amount=4;hS=0.1;vS=0.1} @origin
+    - particle{p=dust;color=#00BFFF;amount=4;hS=0.1;vS=0.1} @origin
+    - particle{p=splash;amount=5;hS=0.1;vS=0.1} @origin
+
+OctopusBulletHitHard:
+  Skills:
+    - damage{amount=18} @EntitiesInRadius{r=3.5;ignore=caster}
+    - potion{type=WITHER;duration=60;level=1} @EntitiesInRadius{r=3.5;ignore=caster}
+    - sound{s=entity.hostile.splash;v=1.5;p=1.0} @origin
+    - particle{p=splash;amount=40;hS=1.0;vS=1.0} @origin
+## Easy Octopus Cascade 
+MingHuaOctopusCascadeEasy:
+  Conditions:
+    - targetwithin{d=22} true
+  Skills:
+    # Dialogue
+    - message{cooldown=20;m="<caster.name><&co> &bYou cannot withstand the full force of the ocean!"} @PlayersInRadius{r=40} 0.35
+    - potion{type=SLOW;duration=60;level=10} @self
+    - sound{s=entity.elder_guardian.curse;v=1.2;p=1.2} @self
+    - sound{s=block.respawn_anchor.charge;v=1.5;p=0.6} @self
+    # sphere charge 
+    # inner
+    - particlesphere{particle=dust;color=#00BFFF;radius=2.0;amount=100} @self
+    - particlesphere{particle=falling_water;radius=1.8;amount=60} @self
+    - delay 10
+    # middle
+    - sound{s=block.respawn_anchor.charge;v=1.8;p=0.9} @self
+    - particlesphere{particle=dust;color=#00D5FF;radius=3.0;amount=140} @self
+    - particlesphere{particle=splash;radius=2.8;amount=80} @self
+    - delay 10    
+    # outer
+    - sound{s=block.respawn_anchor.charge;v=2.0;p=1.3} @self
+    - particlesphere{particle=dust;color=#00FFFF;radius=4.0;amount=180} @self
+    - particlesphere{particle=falling_water;radius=3.8;amount=120} @self
+    - particlering{p=splash;radius=4.0;points=28;amount=2} @self
+    - delay 10
+    # Explosion
+    - sound{s=entity.generic.explode;v=1.4;p=1.2} @self
+    - sound{s=entity.hostile.splash;v=1.8;p=0.7} @self
+    - particle{p=splash;amount=180;hS=3.5;vS=3.5;speed=0.4} @self
+    - particle{p=dust;color=#00BFFF;amount=150;hS=3.5;vS=3.5} @self
+    - particle{p=falling_water;amount=120;hS=3.0;vS=3.0} @self
+    - delay 2
+    # bullets 
+    - projectile{onTick=OctopusBulletTickEasy;onHit=OctopusBulletHitEasy;v=16;i=1;mr=15} @Ring{r=15;p=16}
+    - delay 10
+    # Impact
+    - sound{s=item.bucket.empty;v=1.8;p=0.5} @self
+    - particle{p=splash;amount=150;hS=4.0;vS=1.5;speed=0.3} @self
+    - particle{p=falling_water;amount=100;hS=3.0;vS=2.0} @self
+    - damage{amount=11} @PlayersInRadius{r=8}
+    - potion{type=SLOW;duration=40;level=1} @PlayersInRadius{r=7}
+    - velocity{x=0;y=0.5;z=0;mode=ADD} @PlayersInRadius{r=7}
+OctopusBulletTickEasy:
+  Skills:
+    - particle{p=dust;color=#00BFFF;amount=4;hS=0.1;vS=0.1} @origin
+    - particle{p=splash;amount=3;hS=0.1;vS=0.1} @origin
+OctopusBulletHitEasy:
+  Skills:
+    - damage{amount=5} @EntitiesInRadius{r=3;ignore=caster}
+    - sound{s=entity.hostile.splash;v=1.2;p=1.2} @origin
+    - particle{p=splash;amount=25;hS=0.8;vS=0.8} @origin
+
+#freezing stunner ( may leave the snow )
+MingHuaGlacialSurge:
+  Conditions:
+    - targetwithin{d=18} true
+  Skills:
+    # Dialogue 
+    - message{cooldown=18;m="<caster.name><&co> &bFeel the surge... freeze!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=item.bucket.empty;v=1.6;p=0.8} @self
+    - sound{s=block.water.ambient;v=1.8;p=1.2} @self
+
+    # Rings
+    - particlering{p=falling_water;radius=6.0;points=40;amount=4} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00BFFF;radius=6.0;points=40;amount=3} @selfLocation{y=0.2}
+    - delay 10
+
+    # Sound
+    - sound{s=block.powder_snow.break;v=1.8;p=0.6} @self
+    - sound{s=block.glass.break;v=1.5;p=0.5} @self
+
+    # Ring Particles   
+    - particlering{p=snowflake;radius=6.0;points=48;amount=5} @selfLocation{y=0.5}
+    - particle{p=item_snowball;amount=100;hS=4.5;vS=0.4;speed=0.1} @selfLocation{y=0.5}
+    - delay 12
+
+    # SURGEEEEE
+    - sound{s=entity.generic.explode;v=0.8;p=1.8} @self
+    - sound{s=entity.hostile.splash;v=1.8;p=0.5} @self
+    - particlering{p=splash;radius=8.0;points=48;amount=4} @selfLocation{y=0.2}
+    - skill{s=GlacialSurgeTrapBlock} @PlayersInRadius{r=15}
+
+    # Sound 
+    - sound{s=block.powder_snow.place;v=1.8;p=0.8} @PlayersInRadius{r=15}
+    - sound{s=block.glass.break;v=1.6;p=1.2} @PlayersInRadius{r=15}
+    - particle{p=item_snowball;amount=40;hS=0.8;vS=0.5;speed=0.1} @PlayersInRadius{r=15}
+
+    # Freeze 
+    - potion{type=SLOW;duration=80;level=10} @PlayersInRadius{r=15}
+    - freeze{ticks=160} @PlayersInRadius{r=15}
+    - damage{amount=12;preventKnockback=true} @PlayersInRadius{r=15}
+
+GlacialSurgeTrapBlock:
+  Skills:
+    - setblock{m=POWDER_SNOW;md=false} @targetBlock
+    - delay 80
+    - sound{s=block.glass.break;v=1.5;p=0.6} @targetBlock
+    - particle{p=block;m=POWDER_SNOW;amount=50;hS=0.8;vS=0.8;speed=0.2} @targetBlock
+    - setblock{m=AIR;md=false} @targetBlock
+#hard version
+MingHuaGlacialSurgeHard:
+  Conditions:
+    - targetwithin{d=20} true
+  Skills:
+    # Dialogue & Audio
+    - message{cooldown=15;m="<caster.name><&co> &bACCEPT YOUR FROZEN GRAVE!"} @PlayersInRadius{r=40} 0.35
+    - sound{s=item.bucket.empty;v=2.0;p=0.6} @self
+    - sound{s=block.water.ambient;v=2.0;p=1.0} @self
+
+    # Charge Telegraph Rings (Inner & Outer)
+    - particlering{p=falling_water;radius=6.0;points=40;amount=6} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00008B;radius=6.0;points=40;amount=5} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00BFFF;radius=8.0;points=50;amount=5} @selfLocation{y=0.2}
+    - delay 8
+
+    # Charge Sound
+    - sound{s=block.powder_snow.break;v=2.0;p=0.4} @self
+    - sound{s=block.glass.break;v=2.0;p=0.4} @self
+
+    # Ring Expansion Particles
+    - particlering{p=snowflake;radius=8.0;points=60;amount=8} @selfLocation{y=0.5}
+    - particle{p=item_snowball;amount=150;hS=6.0;vS=0.6;speed=0.2} @selfLocation{y=0.5}
+    - delay 8
+
+    # SURGE EXPLOSION
+    - sound{s=entity.generic.explode;v=1.5;p=1.5} @self
+    - sound{s=entity.hostile.splash;v=2.0;p=0.4} @self
+    - particlering{p=splash;radius=10.0;points=60;amount=6} @selfLocation{y=0.2}
+    - skill{s=GlacialSurgeTrapBlockHard} @PlayersInRadius{r=18}
+
+    # Trap Sounds & Effects
+    - sound{s=block.powder_snow.place;v=2.0;p=0.6} @PlayersInRadius{r=18}
+    - sound{s=block.glass.break;v=2.0;p=1.0} @PlayersInRadius{r=18}
+    - particle{p=item_snowball;amount=60;hS=1.0;vS=0.8;speed=0.2} @PlayersInRadius{r=18}
+
+    # Hard CC Stack & Burst Damage
+    - potion{type=SLOW;duration=120;level=10} @PlayersInRadius{r=18}
+    - potion{type=WITHER;duration=80;level=1} @target
+    - freeze{ticks=240} @PlayersInRadius{r=18}
+    - damage{amount=22;preventKnockback=true} @PlayersInRadius{r=18}
+
+GlacialSurgeTrapBlockHard:
+  Skills:
+    # Trap player in powdered snow for 6 seconds
+    - setblock{m=POWDER_SNOW;md=false} @targetBlock
+    # Ticking damage while trapped in ice block
+    - damage{amount=4;preventKnockback=true;repeat=5;repeatInterval=20} @targetBlock
+    - delay 120
+    - sound{s=block.glass.break;v=1.8;p=0.5} @targetBlock
+    - particle{p=block;m=POWDER_SNOW;amount=80;hS=1.0;vS=1.0;speed=0.3} @targetBlock
+    - setblock{m=AIR;md=false} @targetBlock
+##Easy Glacial Surge
+MingHuaGlacialSurgeEasy:
+  Conditions:
+    - targetwithin{d=18} true
+  Skills:
+    # Dialogue 
+    - message{cooldown=18;m="<caster.name><&co> &bFeel the surge... freeze!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=item.bucket.empty;v=1.6;p=0.8} @self
+    - sound{s=block.water.ambient;v=1.8;p=1.2} @self
+
+    # Rings
+    - particlering{p=falling_water;radius=6.0;points=40;amount=4} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00BFFF;radius=6.0;points=40;amount=3} @selfLocation{y=0.2}
+    - delay 10
+
+    # Sound
+    - sound{s=block.powder_snow.break;v=1.8;p=0.6} @self
+    - sound{s=block.glass.break;v=1.5;p=0.5} @self
+
+    # Ring Particles    
+    - particlering{p=snowflake;radius=6.0;points=48;amount=5} @selfLocation{y=0.5}
+    - particle{p=item_snowball;amount=100;hS=4.5;vS=0.4;speed=0.1} @selfLocation{y=0.5}
+    - delay 12
+
+    # SURGEEEEE
+    - sound{s=entity.generic.explode;v=0.8;p=1.8} @self
+    - sound{s=entity.hostile.splash;v=1.8;p=0.5} @self
+    - particlering{p=splash;radius=8.0;points=48;amount=4} @selfLocation{y=0.2}
+    - skill{s=GlacialSurgeTrapBlockEasy} @PlayersInRadius{r=15}
+
+    # Sound 
+    - sound{s=block.powder_snow.place;v=1.8;p=0.8} @PlayersInRadius{r=15}
+    - sound{s=block.glass.break;v=1.6;p=1.2} @PlayersInRadius{r=15}
+    - particle{p=item_snowball;amount=40;hS=0.8;vS=0.5;speed=0.1} @PlayersInRadius{r=15}
+
+    # Freeze 
+    - potion{type=SLOW;duration=40;level=2} @PlayersInRadius{r=15}
+    - freeze{ticks=80} @PlayersInRadius{r=15}
+    - damage{amount=6;preventKnockback=true} @PlayersInRadius{r=15}
+
+GlacialSurgeTrapBlockEasy:
+  Skills:
+    - setblock{m=POWDER_SNOW;md=false} @targetBlock
+    - delay 40
+    - sound{s=block.glass.break;v=1.5;p=0.6} @targetBlock
+    - particle{p=block;m=POWDER_SNOW;amount=50;hS=0.8;vS=0.8;speed=0.2} @targetBlock
+    - setblock{m=AIR;md=false} @targetBlock
+
+# TSUNAMIIIIIIII
+MingHuaTsunamiSlam:
+  Conditions:
+    - targetwithin 12
+  Skills:
+    # Dialogue
+    - message{cooldown=25;m="<caster.name><&co> &bBeware of the tide!"} @PlayersInRadius{r=40} 0.35
+    - potion{type=SLOW;duration=20;level=10} @self
+    - sound{s=block.water.ambient;v=2.0;p=0.5} @self
+    - sound{s=item.bucket.empty;v=1.8;p=0.6} @self
+    - sound{s=entity.player.swim;v=1.8;p=0.8} @self
+    # rings
+    - particlering{p=falling_water;radius=4.5;points=32;amount=3} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00BFFF;radius=4.5;points=32;amount=2} @selfLocation{y=0.2}
+    - particle{p=splash;amount=60;hS=2.0;vS=0.5} @self
+    #pull
+    - velocity{x=0;y=0.1;z=1.5;mode=ADD;relative=true} @PlayersInRadius{r=10}
+    - delay 12
+    # upward dash 
+    - sound{s=entity.hostile.splash;v=1.8;p=0.8} @self
+    - particle{p=splash;amount=80;hS=1.0;vS=1.5} @self
+    - particle{p=dust;color=#00FFFF;amount=40;hS=0.8;vS=0.8} @self
+    - velocity{x=0;y=1.0;z=0;mode=SET} @self
+    - delay 24    
+    # impact 
+    # heavy sound (explosion type)
+    - sound{s=entity.dragon_fireball.explode;v=1.8;p=0.5} @self
+    - sound{s=entity.generic.explode;v=1.5;p=0.6} @self
+    # more sound (splashing)
+    - sound{s=entity.elder_guardian.splash;v=2.0;p=0.5} @self
+    - sound{s=entity.hostile.splash;v=2.0;p=0.3} @self
+    - sound{s=entity.lightning_bolt.thunder;v=1.2;p=0.5} @self
+    # another sound (light/clearing)
+    - sound{s=ambient.underwater.enter;v=2.0;p=0.5} @self
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.5} @self
+    # burst inside
+    - particle{p=splash;amount=250;hS=2.0;vS=1.2;speed=0.6} @self
+    - particle{p=falling_water;amount=180;hS=2.0;vS=1.5} @self
+    - particle{p=dust;color=#00BFFF;amount=120;hS=2.0;vS=0.5} @self
+    # Outward rings
+    - particlering{p=splash;radius=2.0;points=20;amount=3} @selfLocation{y=0.2}
+    - particlering{p=falling_water;radius=3.5;points=28;amount=3} @selfLocation{y=0.2}
+    - particlering{p=splash;radius=5.5;points=36;amount=4} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00E5FF;radius=7.0;points=44;amount=4} @selfLocation{y=0.2}
+    # Damage
+    - damage{amount=18;ignoreArmor=true} @PlayersInRadius{r=7}
+    - velocity{x=0;y=0.5;z=-2.5;mode=ADD;relative=true} @PlayersInRadius{r=7}
+#hard version
+MingHuaTsunamiSlamHard:
+  Conditions:
+    - targetwithin 14
+  Skills:
+    # Dialogue & Audio
+    - message{cooldown=18;m="<caster.name><&co> &bCRUSH BENEATH THE OCEAN'S WEIGHT!"} @PlayersInRadius{r=45} 0.35
+    - potion{type=SLOW;duration=15;level=10} @self
+    - sound{s=block.water.ambient;v=2.0;p=0.4} @self
+    - sound{s=item.bucket.empty;v=2.0;p=0.4} @self
+    - sound{s=entity.player.swim;v=2.0;p=0.5} @self
+
+    # Charge Rings & Strong Vacuum Pull
+    - particlering{p=falling_water;radius=5.5;points=40;amount=4} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00008B;radius=5.5;points=40;amount=4} @selfLocation{y=0.2}
+    - particle{p=splash;amount=100;hS=2.5;vS=0.8} @self
+    - velocity{x=0;y=0.2;z=2.5;mode=ADD;relative=true} @PlayersInRadius{r=14}
+    - delay 10
+
+    # Upward Dash (Faster Rise)
+    - sound{s=entity.hostile.splash;v=2.0;p=0.5} @self
+    - particle{p=splash;amount=120;hS=1.5;vS=2.0} @self
+    - particle{p=dust;color=#00FFFF;amount=60;hS=1.0;vS=1.0} @self
+    - velocity{x=0;y=1.4;z=0;mode=SET} @self
+    - delay 34 
+
+    # Heavy Impact Slam Explosions
+    - sound{s=entity.dragon_fireball.explode;v=2.0;p=0.4} @self
+    - sound{s=entity.generic.explode;v=2.0;p=0.4} @self
+    - sound{s=entity.elder_guardian.splash;v=2.0;p=0.4} @self
+    - sound{s=entity.hostile.splash;v=2.0;p=0.2} @self
+    - sound{s=entity.lightning_bolt.thunder;v=1.6;p=0.4} @self
+    - sound{s=ambient.underwater.enter;v=2.0;p=0.4} @self
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.3} @self
+
+    # Inner Particle Burst
+    - particle{p=splash;amount=400;hS=3.0;vS=1.5;speed=0.8} @self
+    - particle{p=falling_water;amount=250;hS=3.0;vS=2.0} @self
+    - particle{p=dust;color=#00008B;amount=200;hS=3.0;vS=0.8} @self
+
+    # Outward Expanding Shockwave Rings
+    - particlering{p=splash;radius=3.0;points=28;amount=4} @selfLocation{y=0.2}
+    - particlering{p=falling_water;radius=5.0;points=36;amount=4} @selfLocation{y=0.2}
+    - particlering{p=splash;radius=7.5;points=44;amount=5} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00E5FF;radius=10.0;points=52;amount=5} @selfLocation{y=0.2}
+
+    # High Damage, Concussion Debuffs & Knockback Blast
+    - damage{amount=28;ignoreArmor=true} @PlayersInRadius{r=10}
+    - potion{type=CONFUSION;duration=100;level=1} @PlayersInRadius{r=10}
+    - potion{type=BLINDNESS;duration=40;level=0} @PlayersInRadius{r=10}
+    - velocity{x=0;y=1.2;z=-3.5;mode=ADD;relative=true} @PlayersInRadius{r=10}
+### Easy Tsunami Slam
+MingHuaTsunamiSlamEasy:
+  Conditions:
+    - targetwithin 12
+  Skills:
+    # Dialogue
+    - message{cooldown=25;m="<caster.name><&co> &bBeware of the tide!"} @PlayersInRadius{r=40} 0.35
+    - potion{type=SLOW;duration=20;level=10} @self
+    - sound{s=block.water.ambient;v=2.0;p=0.5} @self
+    - sound{s=item.bucket.empty;v=1.8;p=0.6} @self
+    - sound{s=entity.player.swim;v=1.8;p=0.8} @self
+    # rings
+    - particlering{p=falling_water;radius=4.5;points=32;amount=3} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00BFFF;radius=4.5;points=32;amount=2} @selfLocation{y=0.2}
+    - particle{p=splash;amount=60;hS=2.0;vS=0.5} @self
+    # pull (Slightly weaker pull for Easy)
+    - velocity{x=0;y=0.1;z=0.8;mode=ADD;relative=true} @PlayersInRadius{r=10}
+    - delay 12
+    # upward dash 
+    - sound{s=entity.hostile.splash;v=1.8;p=0.8} @self
+    - particle{p=splash;amount=80;hS=1.0;vS=1.5} @self
+    - particle{p=dust;color=#00FFFF;amount=40;hS=0.8;vS=0.8} @self
+    - velocity{x=0;y=1.0;z=0;mode=SET} @self
+    - delay 24    
+    # impact 
+    # heavy sound (explosion type)
+    - sound{s=entity.dragon_fireball.explode;v=1.8;p=0.5} @self
+    - sound{s=entity.generic.explode;v=1.5;p=0.6} @self
+    # more sound (splashing)
+    - sound{s=entity.elder_guardian.splash;v=2.0;p=0.5} @self
+    - sound{s=entity.hostile.splash;v=2.0;p=0.3} @self
+    - sound{s=entity.lightning_bolt.thunder;v=1.2;p=0.5} @self
+    # another sound (light/clearing)
+    - sound{s=ambient.underwater.enter;v=2.0;p=0.5} @self
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.5} @self
+    # burst inside
+    - particle{p=splash;amount=250;hS=2.0;vS=1.2;speed=0.6} @self
+    - particle{p=falling_water;amount=180;hS=2.0;vS=1.5} @self
+    - particle{p=dust;color=#00BFFF;amount=120;hS=2.0;vS=0.5} @self
+    # Outward rings
+    - particlering{p=splash;radius=2.0;points=20;amount=3} @selfLocation{y=0.2}
+    - particlering{p=falling_water;radius=3.5;points=28;amount=3} @selfLocation{y=0.2}
+    - particlering{p=splash;radius=5.5;points=36;amount=4} @selfLocation{y=0.2}
+    - particlering{p=dust;color=#00E5FF;radius=7.0;points=44;amount=4} @selfLocation{y=0.2}
+    # Damage & Knockback
+    - damage{amount=9;ignoreArmor=true} @PlayersInRadius{r=7}
+    - velocity{x=0;y=0.3;z=-1.2;mode=ADD;relative=true} @PlayersInRadius{r=7}
+
+# like ice claws 
+MingHuaIcicleVolley:
+  Conditions:
+    - targetwithin{d=16} true
+  Skills:
+    # Dialogue
+    - message{cooldown=12;m="<caster.name><&co> &bFreeze in your tracks!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=block.glass.break;v=1.5;p=1.8} @self
+    - sound{s=block.powder_snow.break;v=1.5;p=1.5} @self
+    - delay 10
+    # 4 attacks
+    - projectile{onTick=IcicleTick;onHit=IcicleHit;v=18;i=1;mr=20;hR=1;vR=1} @target
+    - delay 8
+    - projectile{onTick=IcicleTick;onHit=IcicleHit;v=18;i=1;mr=20;hR=1;vR=1} @target
+    - delay 8
+    - projectile{onTick=IcicleTick;onHit=IcicleHit;v=18;i=1;mr=20;hR=1;vR=1} @target
+    - delay 8
+    - projectile{onTick=IcicleTick;onHit=IcicleHit;v=18;i=1;mr=20;hR=1;vR=1} @target
+IcicleTick:
+  Skills:
+    - particle{p=dust;color=#00E5FF;amount=6;hS=0.1;vS=0.1;speed=0.01} @origin
+    - particle{p=item_snowball;amount=3;hS=0.05;vS=0.05;speed=0.02} @origin
+IcicleHit:
+  Skills:
+    - sound{s=block.glass.break;v=1.4;p=1.2} @target
+    - sound{s=block.powder_snow.step;v=1.2;p=1.6} @target
+    - particle{p=block;m=PACKED_ICE;amount=25;hS=0.4;vS=0.4;speed=0.1} @target
+    - particle{p=snowflake;amount=15;hS=0.3;vS=0.3;speed=0.05} @target
+    
+    - damage{amount=5} @target
+    - potion{type=SLOW;duration=30;level=2} @target
+# hard version
+MingHuaIcicleVolleyHard:
+  Conditions:
+    - targetwithin{d=18} true
+  Skills:
+    # Dialogue & Telegraph
+    - message{cooldown=10;m="<caster.name><&co> &bPIERCE THEM TO PIECES!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=block.glass.break;v=1.8;p=2.0} @self
+    - sound{s=block.powder_snow.break;v=1.8;p=1.8} @self
+    - delay 6
+
+    # 6 Rapid Icicle Shots (5 Ticks Interval)
+    - projectile{onTick=IcicleTickHard;onHit=IcicleHitHard;v=24;i=1;mr=22;hR=1;vR=1} @target
+    - delay 5
+    - projectile{onTick=IcicleTickHard;onHit=IcicleHitHard;v=24;i=1;mr=22;hR=1;vR=1} @target
+    - delay 5
+    - projectile{onTick=IcicleTickHard;onHit=IcicleHitHard;v=24;i=1;mr=22;hR=1;vR=1} @target
+    - delay 5
+    - projectile{onTick=IcicleTickHard;onHit=IcicleHitHard;v=24;i=1;mr=22;hR=1;vR=1} @target
+    - delay 5
+    - projectile{onTick=IcicleTickHard;onHit=IcicleHitHard;v=24;i=1;mr=22;hR=1;vR=1} @target
+    - delay 5
+    - projectile{onTick=IcicleTickHard;onHit=IcicleHitHard;v=24;i=1;mr=22;hR=1;vR=1} @target
+
+IcicleTickHard:
+  Skills:
+    - particle{p=dust;color=#00008B;amount=4;hS=0.1;vS=0.1;speed=0.01} @origin
+    - particle{p=dust;color=#00E5FF;amount=6;hS=0.1;vS=0.1;speed=0.01} @origin
+    - particle{p=item_snowball;amount=4;hS=0.05;vS=0.05;speed=0.02} @origin
+
+IcicleHitHard:
+  Skills:
+    # Impact Audio & Shard VFX
+    - sound{s=block.glass.break;v=1.6;p=1.4} @target
+    - sound{s=block.powder_snow.step;v=1.5;p=1.8} @target
+    - particle{p=block;m=PACKED_ICE;amount=35;hS=0.5;vS=0.5;speed=0.2} @target
+    - particle{p=snowflake;amount=20;hS=0.4;vS=0.4;speed=0.08} @target
+    
+    # Punishing Stagger, Stacking Slow & Freeze
+    - damage{amount=9} @target
+    - potion{type=SLOW;duration=50;level=4} @target
+    - potion{type=WITHER;duration=40;level=1} @target
+    - freeze{ticks=40} @target
+### Easy Icicle Volley
+MingHuaIcicleVolleyEasy:
+  Conditions:
+    - targetwithin{d=16} true
+  Skills:
+    # Dialogue
+    - message{cooldown=12;m="<caster.name><&co> &bFreeze in your tracks!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=block.glass.break;v=1.5;p=1.8} @self
+    - sound{s=block.powder_snow.break;v=1.5;p=1.5} @self
+    - delay 10
+    # 4 attacks
+    - projectile{onTick=IcicleTickEasy;onHit=IcicleHitEasy;v=18;i=1;mr=20;hR=1;vR=1} @target
+    - delay 8
+    - projectile{onTick=IcicleTickEasy;onHit=IcicleHitEasy;v=18;i=1;mr=20;hR=1;vR=1} @target
+    - delay 8
+    - projectile{onTick=IcicleTickEasy;onHit=IcicleHitEasy;v=18;i=1;mr=20;hR=1;vR=1} @target
+    - delay 8
+    - projectile{onTick=IcicleTickEasy;onHit=IcicleHitEasy;v=18;i=1;mr=20;hR=1;vR=1} @target
+
+IcicleTickEasy:
+  Skills:
+    - particle{p=dust;color=#00E5FF;amount=6;hS=0.1;vS=0.1;speed=0.01} @origin
+    - particle{p=item_snowball;amount=3;hS=0.05;vS=0.05;speed=0.02} @origin
+
+IcicleHitEasy:
+  Skills:
+    - sound{s=block.glass.break;v=1.4;p=1.2} @target
+    - sound{s=block.powder_snow.step;v=1.2;p=1.6} @target
+    - particle{p=block;m=PACKED_ICE;amount=25;hS=0.4;vS=0.4;speed=0.1} @target
+    - particle{p=snowflake;amount=15;hS=0.3;vS=0.3;speed=0.05} @target
+    
+    - damage{amount=3} @target
+    - potion{type=SLOW;duration=20;level=1} @target
+
+# water punching (continuation of the previous move)
+MHWaterThrowBarrage:
+  Skills:
+     # Dialogue 
+    - message{m="<caster.name><&co> &bWitness my Fury !"} @PlayersInRadius{r=40} 0.35
+    - sound{s=entity.player.attack.knockback;v=1.2;p=1.1} @self
+    
+    # punch punch punch    punch (huraa hurraa urraraaa) 
+    - skill{s=MHWaterThrowBarrageSingle} @self
+    - delay 10 
+    - skill{s=MHWaterThrowBarrageSingle} @self
+    - delay 10
+    - skill{s=MHWaterThrowBarrageSingle} @self
+    - delay 16
+    - skill{s=MHWaterThrowFinisher} @self
+    
+MHWaterThrowBarrageSingle:
+  Skills:
+    - sound{s=entity.player.attack.sweep;v=1.0;p=1.2} @self
+    # range 15
+    - projectile{b=BLOCK;v=30;mat=BLUE_CONCRETE;hnp=false;mr=15;onTick=MHWaterThrowTick;onHit=MHWaterThrowEnd} @target
+MHWaterThrowFinisher:
+  Skills:
+    - sound{s=entity.player.attack.strong;v=1.5;p=0.8} @self
+    - sound{s=block.conduit.attack.target;v=1.5;p=1.2} @self
+    # range 18
+    - projectile{b=BLOCK;v=30;mat=BLUE_CONCRETE;hnp=false;mr=18;onTick=MHWaterThrowTick;onHit=MHWaterThrowFinisherEnd} @target
+MHWaterThrowFinisherEnd:
+  Skills:
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @target
+    - sound{s=block.conduit.deactivate;v=1.5;p=1.0} @target
+    - particle{p=splash;amount=30;hS=0.5;vS=0.5} @target
+    - damage{amount=12;ignoreArmor=false} @target
+    - throw{velocity=4;verticalVelocity=2} @PlayersInRadius{r=9}
+
+# Basic verison 
+MHWaterThrow:
+  Skills:
+    - sound{s=entity.player.attack.sweep;v=1.0;p=1.0} @self
+    - projectile{b=BLOCK;v=22;mat=BLUE_CONCRETE;hnp=false;mr=15;onTick=MHWaterThrowTick;onHit=MHWaterThrowEnd} @target
+
+MHWaterThrowTick:
+  Skills:
+    - particle{p=dust;color=#0055ff;amount=3;hS=0.2;vS=0.2} @origin
+    - particle{p=dust;color=#0d3178;amount=3;hS=0.2;vS=0.2} @origin
+    - particle{p=splash;amount=5;hS=0.2;vS=0.2} @origin
+
+MHWaterThrowEnd:
+  Skills:
+    - sound{s=entity.player.splash;v=1.5;p=0.8} @target
+    - sound{s=entity.ghast.shoot;v=0.2;p=1.2} @target
+    - damage{amount=6;ignoreArmor=false} @target
+#hard version
+MHWaterThrowBarrageHard:
+  Conditions:
+    - targetwithin 20
+  Skills:
+    # Dialogue & Windup Audio
+    - message{cooldown=12;m="<caster.name><&co> &bWITNESS MY RELENTLESS FURY!"} @PlayersInRadius{r=40} 0.35
+    - sound{s=entity.player.attack.knockback;v=1.8;p=0.9} @self
+    - sound{s=block.water.ambient;v=2.0;p=0.5} @self
+    
+    # Rapid Shot Chain (4 Shots @ 6 Tick Delays)
+    - skill{s=MHWaterThrowBarrageSingleHard} @target
+    - delay 6
+    - skill{s=MHWaterThrowBarrageSingleHard} @target
+    - delay 6
+    - skill{s=MHWaterThrowBarrageSingleHard} @target
+    - delay 6
+    - skill{s=MHWaterThrowBarrageSingleHard} @target
+    - delay 10
+    
+    # Heavy Knockback Finisher
+    - skill{s=MHWaterThrowFinisherHard} @target
+MHWaterThrowBarrageSingleHard:
+  Skills:
+    - sound{s=entity.player.attack.sweep;v=1.5;p=1.4} @self
+    - projectile{b=BLOCK;v=38;mat=BLUE_CONCRETE;hnp=false;mr=22;onTick=MHWaterThrowTickHard;onHit=MHWaterThrowEndHard} @target
+
+MHWaterThrowFinisherHard:
+  Skills:
+    - sound{s=entity.player.attack.strong;v=2.0;p=0.6} @self
+    - sound{s=block.conduit.attack.target;v=2.0;p=1.0} @self
+    - projectile{b=BLOCK;v=38;mat=BLUE_CONCRETE;hnp=false;mr=22;onTick=MHWaterThrowTickHard;onHit=MHWaterThrowFinisherEndHard} @target
+
+MHWaterThrowTickHard:
+  Skills:
+    - particle{p=dust;color=#00008B;amount=5;hS=0.25;vS=0.25} @origin
+    - particle{p=dust;color=#0055ff;amount=5;hS=0.25;vS=0.25} @origin
+    - particle{p=splash;amount=8;hS=0.25;vS=0.25;speed=0.1} @origin
+
+MHWaterThrowEndHard:
+  Skills:
+    - sound{s=entity.player.splash;v=1.8;p=0.6} @target
+    - sound{s=entity.ghast.shoot;v=0.4;p=1.0} @target
+    - particle{p=splash;amount=25;hS=0.6;vS=0.6} @target
+    - damage{amount=10;ignoreArmor=false} @target
+    - potion{type=SLOW;duration=40;level=3} @target
+    - potion{type=WITHER;duration=40;level=0} @target
+
+MHWaterThrowFinisherEndHard:
+  Skills:
+    - sound{s=entity.player.splash;v=2.0;p=0.3} @target
+    - sound{s=block.conduit.deactivate;v=2.0;p=0.8} @target
+    - particle{p=splash;amount=80;hS=1.2;vS=1.2;speed=0.3} @target
+    - particle{p=falling_water;amount=60;hS=1.0;vS=1.0} @target
+    - damage{amount=22;ignoreArmor=false} @target
+    - potion{type=SLOW;duration=80;level=4} @target
+    - throw{velocity=6;verticalVelocity=3} @PlayersInRadius{r=12}
+#### Easy Water Throw Barrage 
+MHWaterThrowBarrageEasy:
+  Skills:
+    # Dialogue 
+    - message{m="<caster.name><&co> &bWitness my Fury !"} @PlayersInRadius{r=40} 0.35
+    - sound{s=entity.player.attack.knockback;v=1.2;p=1.1} @self
+    
+    # punch punch punch    punch (huraa hurraa urraraaa) 
+    - skill{s=MHWaterThrowBarrageSingleEasy} @self
+    - delay 10 
+    - skill{s=MHWaterThrowBarrageSingleEasy} @self
+    - delay 10
+    - skill{s=MHWaterThrowBarrageSingleEasy} @self
+    - delay 16
+    - skill{s=MHWaterThrowFinisherEasy} @self
+
+MHWaterThrowBarrageSingleEasy:
+  Skills:
+    - sound{s=entity.player.attack.sweep;v=1.0;p=1.2} @self
+    # range 15
+    - projectile{b=BLOCK;v=30;mat=BLUE_CONCRETE;hnp=false;mr=15;onTick=MHWaterThrowTickEasy;onHit=MHWaterThrowEndEasy} @target
+
+MHWaterThrowFinisherEasy:
+  Skills:
+    - sound{s=entity.player.attack.strong;v=1.5;p=0.8} @self
+    - sound{s=block.conduit.attack.target;v=1.5;p=1.2} @self
+    # range 18
+    - projectile{b=BLOCK;v=30;mat=BLUE_CONCRETE;hnp=false;mr=18;onTick=MHWaterThrowTickEasy;onHit=MHWaterThrowFinisherEndEasy} @target
+
+MHWaterThrowTickEasy:
+  Skills:
+    - particle{p=dust;color=#00BFFF;amount=3;hS=0.1;vS=0.1} @origin
+    - particle{p=splash;amount=2;hS=0.1;vS=0.1} @origin
+
+MHWaterThrowEndEasy:
+  Skills:
+    - sound{s=entity.player.splash;v=1.2;p=1.0} @target
+    - particle{p=splash;amount=15;hS=0.3;vS=0.3} @target
+    - damage{amount=3;ignoreArmor=false} @target
+
+MHWaterThrowFinisherEndEasy:
+  Skills:
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @target
+    - sound{s=block.conduit.deactivate;v=1.5;p=1.0} @target
+    - particle{p=splash;amount=30;hS=0.5;vS=0.5} @target
+    - damage{amount=6;ignoreArmor=false} @target
+    - throw{velocity=2;verticalVelocity=1} @PlayersInRadius{r=9}
+
+# ice cage ( the worldooo )
+IceTrapSkill:
+  Skills: 
+    # Dialogue 
+    - message{cooldown=10;m="<caster.name><&co> &bFreeze!"} @PlayersInRadius{r=30} 0.35
+    
+    # Ice stand
+    - summon{m=IceTrapStand;amount=1;radius=0} @target
+    
+    # Ice cage 50 ticks
+    - blockmask{m=ICE;r=2;d=50;oA=true} @target
+    - sound{s=block.glass.break;v=1.5;p=0.5} @target
+    - particle{p=snowflake;amount=30;hS=1;vS=1} @target
+#hard version
+IceTrapSkillHard:
+  Conditions:
+    - targetwithin{d=18} true
+  Skills:
+    # Dialogue & Telegraphed Audio
+    - message{cooldown=10;m="<caster.name><&co> &bSTAGNATE IN FROZEN TIME!"} @PlayersInRadius{r=35} 0.35
+    - sound{s=block.glass.break;v=2.0;p=0.4} @target
+    - sound{s=block.anvil.destroy;v=1.2;p=0.5} @target
+
+    # Marker Summon
+    - summon{m=IceTrapStand;amount=1;radius=0} @target
+
+    # Solid Ice Cage Blockmask (Radius 3, 5-Second Duration)
+    - blockmask{m=ICE;r=3;d=100;oA=true} @target
+    
+    # Particle & Audio Explosion at Impact
+    - particle{p=snowflake;amount=80;hS=2.0;vS=2.0;speed=0.2} @target
+    - particle{p=block;m=BLUE_ICE;amount=100;hS=2.5;vS=2.5;speed=0.3} @target
+    - sound{s=block.powder_snow.break;v=2.0;p=0.5} @target
+
+    # Extreme Trap Debuffs & Frost Damage
+    - potion{type=SLOW;duration=100;level=10} @target
+    - potion{type=SLOW_DIGGING;duration=100;level=4} @target
+    - freeze{ticks=200} @target
+    
+    # Initial Shatter Damage + Ticking Suffocation Damage
+    - damage{amount=18;ignoreArmor=false} @target
+    - damage{amount=4;preventKnockback=true;repeat=4;repeatInterval=20} @target
+#### Easy Ice Trap
+IceTrapSkillEasy:
+  Skills: 
+    # Dialogue 
+    - message{cooldown=10;m="<caster.name><&co> &bFreeze!"} @PlayersInRadius{r=30} 0.35
+    
+    # Ice stand
+    - summon{m=IceTrapStand;amount=1;radius=0} @target
+    
+    # Ice cage (Reduced from 50 ticks to 25 ticks)
+    - blockmask{m=ICE;r=2;d=25;oA=true} @target
+    - sound{s=block.glass.break;v=1.5;p=0.5} @target
+    - particle{p=snowflake;amount=30;hS=1;vS=1} @target
+
+# rain of spikes type attack (almighty push)
+DripstoneRingAttack:
+  Skills:
+    # pull inwards and start noise
+    - sound{s=entity.hostile.splash;v=1.7;p=0.9} @self
+    - velocity{x=0;y=0.35;z=1.5;mode=ADD;relative=true} @PlayersInRadius{r=15}
+    - delay 10 
+    # ring as area of damage
+    - sound{s=block.conduit.activate;v=2.0;p=1.0} @self
+    - particle{p=dust;color=#00E5FF;size=1.5;amount=3;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=8;points=32;offsetY=0.1}
+    # dialouge
+    - message{m="<caster.name><&co> &bBeware of the spikes!"} @PlayersInRadius{r=30} 0.50
+    - particle{p=splash;amount=100;hS=2;vS=0.5} @self
+    
+    - stun{duration=100} @self
+    - delay 20
+    # arial spikes (no graivty ones to stay in air)
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=8;points=16;offsetY=5}
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=6;points=10;offsetY=5}
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=4;points=8;offsetY=5}
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=2;points=6;offsetY=5}
+    
+    # sound of appearance 
+    - sound{s=block.pointed_dripstone.drip_water;v=2.0;p=0.5} @self
+    - sound{s=entity.player.attack.sweep} @self
+    # wait
+    - delay 40
+    - skill{s=DripstoneRingSlamImpact} @self
+DripstoneRingSlamImpact:
+  Skills:
+    # removing previous spikes 
+    - remove @MobsInRadius{r=30;types=DripstoneStand_Hover}
+    # bit more wait
+    - delay 4
+    - sound{s=item.trident.throw;v=2.0;p=1.0} @self
+    # summonig the stands with gravity to mimic falling
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=8;points=16;offsetY=5}
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=6;points=10;offsetY=5}
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=4;points=8;offsetY=5}
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=2;points=6;offsetY=5}
+    # moreeeee waittttt
+    - delay 18
+    # removing gravity ones
+    - remove @MobsInRadius{r=30;types=DripstoneStand_Falling}
+    
+    # sounds ( repeating 4 times to mimic 4 waves ) 
+    - sound{s=block.glass.break;v=2.0;p=0.7} @self
+    - particle{p=splash;amount=300;hS=6;vS=0.5} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=100;hS=6;vS=0.5} @self
+    - damage{amount=8;ignoreArmor=false} @PlayersInRadius{r=9}
+    - throw{velocity=0.5;verticalVelocity=0.5} @PlayersInRadius{r=9}
+    - delay 5
+    - sound{s=block.glass.break;v=2.0;p=0.7} @self
+    - particle{p=splash;amount=300;hS=6;vS=0.5} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=100;hS=6;vS=0.5} @self
+    - damage{amount=8;ignoreArmor=false} @PlayersInRadius{r=9}
+    - throw{velocity=0.5;verticalVelocity=0.5} @PlayersInRadius{r=9}
+    - delay 5
+    - sound{s=block.glass.break;v=2.0;p=0.7} @self
+    - particle{p=splash;amount=300;hS=6;vS=0.5} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=100;hS=6;vS=0.5} @self
+    - damage{amount=8;ignoreArmor=false} @PlayersInRadius{r=9}
+    - throw{velocity=0.5;verticalVelocity=0.5} @PlayersInRadius{r=9}
+    - delay 10
+    - sound{s=block.glass.break;v=2.0;p=0.7} @self
+    - sound{s=block.glass.break;v=2.0;p=0.4} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @self
+    - particle{p=splash;amount=300;hS=6;vS=0.5} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=100;hS=6;vS=0.5} @self
+    - damage{amount=15;ignoreArmor=false} @PlayersInRadius{r=9}
+    - throw{velocity=5;verticalVelocity=2} @PlayersInRadius{r=9}
+DespawnDripstoneStandHover:
+  Skills:
+    - delay 48
+    - remove @self
+DespawnDripstoneStandFalling:
+  Skills:
+    - delay 17
+    - remove @self
+#hard version
+DripstoneRingAttackHard:
+  Conditions:
+    - targetwithin{d=20} true
+  Skills:
+    # Aggressive Vacuum Pull & Slow
+    - sound{s=entity.hostile.splash;v=2.0;p=0.6} @self
+    - velocity{x=0;y=0.4;z=2.5;mode=ADD;relative=true} @PlayersInRadius{r=18}
+    - potion{type=SLOW;duration=60;level=4} @PlayersInRadius{r=18}
+    - delay 10 
+
+    # Indicator Rings (Darker Blue & Wider)
+    - sound{s=block.conduit.activate;v=2.0;p=0.7} @self
+    - particle{p=dust;color=#00008B;size=1.5;amount=4;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=10;points=40;offsetY=0.1}
+    - particle{p=dust;color=#00E5FF;size=1.5;amount=4;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=8;points=32;offsetY=0.1}
+    
+    # Dialogue & Charge Audio
+    - message{cooldown=12;m="<caster.name><&co> &bPERISH BENEATH THE RAIN OF ICE!"} @PlayersInRadius{r=40} 0.35
+    - particle{p=splash;amount=150;hS=3;vS=0.8} @self
+    - stun{duration=100} @self
+    - delay 20
+
+    # Aerial Hover Spikes (Densified Concentric Rings)
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=10;points=20;offsetY=5}
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=8;points=16;offsetY=5}
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=6;points=12;offsetY=5}
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=4;points=8;offsetY=5}
+
+    # Spike Formation Audio
+    - sound{s=block.pointed_dripstone.drip_water;v=2.0;p=0.3} @self
+    - sound{s=entity.player.attack.sweep;v=1.8;p=0.6} @self
+    
+    # Exact Timing Hold (40 Ticks)
+    - delay 40
+    - skill{s=DripstoneRingSlamImpactHard} @self
+
+DripstoneRingSlamImpactHard:
+  Skills:
+    # Clean up Hover Stands
+    - remove @MobsInRadius{r=35;types=DripstoneStand_Hover}
+    - delay 4
+
+    # Drop Sound & Summon Falling Stands
+    - sound{s=item.trident.throw;v=2.0;p=0.7} @self
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=10;points=20;offsetY=5}
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=8;points=16;offsetY=5}
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=6;points=12;offsetY=5}
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=4;points=8;offsetY=5}
+
+    # Falling Timing Window (18 Ticks)
+    - delay 18
+    - remove @MobsInRadius{r=35;types=DripstoneStand_Falling}
+
+    # IMPACT WAVE 1
+    - sound{s=block.glass.break;v=2.0;p=0.5} @self
+    - particle{p=splash;amount=350;hS=8;vS=0.8} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=120;hS=8;vS=0.8} @self
+    - damage{amount=12;ignoreArmor=false} @PlayersInRadius{r=12}
+    - throw{velocity=0.6;verticalVelocity=0.6} @PlayersInRadius{r=12}
+    - delay 5
+
+    # IMPACT WAVE 2
+    - sound{s=block.glass.break;v=2.0;p=0.5} @self
+    - particle{p=splash;amount=350;hS=8;vS=0.8} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=120;hS=8;vS=0.8} @self
+    - damage{amount=12;ignoreArmor=false} @PlayersInRadius{r=12}
+    - throw{velocity=0.6;verticalVelocity=0.6} @PlayersInRadius{r=12}
+    - delay 5
+
+    # IMPACT WAVE 3
+    - sound{s=block.glass.break;v=2.0;p=0.5} @self
+    - particle{p=splash;amount=350;hS=8;vS=0.8} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=120;hS=8;vS=0.8} @self
+    - damage{amount=12;ignoreArmor=false} @PlayersInRadius{r=12}
+    - throw{velocity=0.6;verticalVelocity=0.6} @PlayersInRadius{r=12}
+    - delay 10
+
+    # FINAL ALMIGHTY BLAST (WAVE 4)
+    - sound{s=block.glass.break;v=2.0;p=0.4} @self
+    - sound{s=block.glass.break;v=2.0;p=0.2} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.3} @self
+    - particle{p=splash;amount=500;hS=10;vS=1.2} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=180;hS=10;vS=1.2} @self
+    - damage{amount=26;ignoreArmor=false} @PlayersInRadius{r=12}
+    - potion{type=WITHER;duration=80;level=1} @PlayersInRadius{r=12}
+    - throw{velocity=6;verticalVelocity=2.5} @PlayersInRadius{r=12}
+### Easy Dripstone Ring 
+DripstoneRingAttackEasy:
+  Skills:
+    # pull inwards (Slightly reduced pull for Easy)
+    - sound{s=entity.hostile.splash;v=1.7;p=0.9} @self
+    - velocity{x=0;y=0.2;z=0.7;mode=ADD;relative=true} @PlayersInRadius{r=15}
+    - delay 10 
+    # ring as area of damage
+    - sound{s=block.conduit.activate;v=2.0;p=1.0} @self
+    - particle{p=dust;color=#00E5FF;size=1.5;amount=3;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=8;points=32;offsetY=0.1}
+    # dialogue
+    - message{m="<caster.name><&co> &bBeware of the spikes!"} @PlayersInRadius{r=30} 0.50
+    - particle{p=splash;amount=100;hS=2;vS=0.5} @self
+    
+    - stun{duration=100} @self
+    - delay 20
+    # aerial spikes (hovering stands)
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=8;points=16;offsetY=5}
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=6;points=10;offsetY=5}
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=4;points=8;offsetY=5}
+    - summon{m=DripstoneStand_Hover;amount=1} @Ring{radius=2;points=6;offsetY=5}
+    
+    # sound of appearance 
+    - sound{s=block.pointed_dripstone.drip_water;v=2.0;p=0.5} @self
+    - sound{s=entity.player.attack.sweep} @self
+    # wait
+    - delay 40
+    - skill{s=DripstoneRingSlamImpactEasy} @self
+
+DripstoneRingSlamImpactEasy:
+  Skills:
+    # removing previous spikes 
+    - remove @MobsInRadius{r=30;types=DripstoneStand_Hover}
+    # bit more wait
+    - delay 4
+    - sound{s=item.trident.throw;v=2.0;p=1.0} @self
+    # summoning falling stands
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=8;points=16;offsetY=5}
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=6;points=10;offsetY=5}
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=4;points=8;offsetY=5}
+    - summon{m=DripstoneStand_Falling;amount=1} @Ring{radius=2;points=6;offsetY=5}
+    # wait
+    - delay 18
+    # removing falling stands
+    - remove @MobsInRadius{r=30;types=DripstoneStand_Falling}
+    
+    # Wave 1 (Damage: 3)
+    - sound{s=block.glass.break;v=2.0;p=0.7} @self
+    - particle{p=splash;amount=300;hS=6;vS=0.5} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=100;hS=6;vS=0.5} @self
+    - damage{amount=3;ignoreArmor=false} @PlayersInRadius{r=9}
+    - throw{velocity=0.3;verticalVelocity=0.3} @PlayersInRadius{r=9}
+    - delay 5
+
+    # Wave 2 (Damage: 3)
+    - sound{s=block.glass.break;v=2.0;p=0.7} @self
+    - particle{p=splash;amount=300;hS=6;vS=0.5} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=100;hS=6;vS=0.5} @self
+    - damage{amount=3;ignoreArmor=false} @PlayersInRadius{r=9}
+    - throw{velocity=0.3;verticalVelocity=0.3} @PlayersInRadius{r=9}
+    - delay 5
+
+    # Wave 3 (Damage: 3)
+    - sound{s=block.glass.break;v=2.0;p=0.7} @self
+    - particle{p=splash;amount=300;hS=6;vS=0.5} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=100;hS=6;vS=0.5} @self
+    - damage{amount=3;ignoreArmor=false} @PlayersInRadius{r=9}
+    - throw{velocity=0.3;verticalVelocity=0.3} @PlayersInRadius{r=9}
+    - delay 10
+
+    # Wave 4 - Final Burst (Damage: 7, Knockback: Reduced)
+    - sound{s=block.glass.break;v=2.0;p=0.7} @self
+    - sound{s=block.glass.break;v=2.0;p=0.4} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @self
+    - particle{p=splash;amount=300;hS=6;vS=0.5} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=100;hS=6;vS=0.5} @self
+    - damage{amount=7;ignoreArmor=false} @PlayersInRadius{r=9}
+    - throw{velocity=2;verticalVelocity=1} @PlayersInRadius{r=9}
+
+DespawnDripstoneStandHoverEasy:
+  Skills:
+    - delay 48
+    - remove @self
+
+DespawnDripstoneStandFallingEasy:
+  Skills:
+    - delay 17
+    - remove @self
+
+# water tornadoooooooooo
+WaterTornadoAttack:
+  Skills:
+    # Dialogue
+    - message{m="<caster.name><&co> &bFeel the surge of the ocean!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=block.conduit.activate;v=2.0;p=0.6} @self
+    - stun{duration=120} @self
+   
+     # particles to mimic tornado 
+    - sound{s=block.beacon.ambient;v=2.0;p=1.0;repeat=8;repeatInterval=10} @self
+    - particle{p=dust;color=#00FFFF;size=1.2;amount=3;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=2;points=16;offsetY=0.5}
+    - particle{p=splash;amount=15;hS=1.5;vS=0.2;repeat=8;repeatInterval=10} @Ring{radius=2;points=12;offsetY=0.5}
+
+    - particle{p=dust;color=#00E5FF;size=1.4;amount=3;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=4;points=20;offsetY=2.5}
+    - particle{p=falling_water;amount=15;hS=2.0;vS=0.2;repeat=8;repeatInterval=10} @Ring{radius=4;points=16;offsetY=2.5}
+
+    - particle{p=dust;color=#00BFFF;size=1.6;amount=3;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=6;points=24;offsetY=5.0}
+    - particle{p=splash;amount=20;hS=2.5;vS=0.3;repeat=8;repeatInterval=10} @Ring{radius=6;points=20;offsetY=5.0}
+
+    - particle{p=dust;color=#00FFFF;size=1.8;amount=4;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=8;points=28;offsetY=8.0}
+    - particle{p=block_marker{type=WATER};amount=10;hS=3.0;vS=0.3;repeat=8;repeatInterval=10} @Ring{radius=8;points=20;offsetY=8.0}
+
+    # trident sound and pull 
+    - skill{s=WaterTornadoSpinWave} @self
+    - delay 30 
+    - skill{s=WaterTornadoSpinWave} @self
+    - delay 30
+    - skill{s=WaterTornadoSpinWave} @self
+    - delay 20
+    # impact
+    - skill{s=WaterTornadoImpact} @self
+
+WaterTornadoSpinWave:
+  Skills:
+    # Riptide sounds
+    - sound{s=item.trident.riptide_1;v=1.5;p=0.8} @self
+    - sound{s=entity.player.splash;v=1.5;p=0.7} @self
+    # pull 
+    - velocity{x=0;y=0.1;z=0.7;mode=ADD;relative=true} @PlayersInRadius{r=14}
+WaterTornadoImpact:
+  Skills:
+    # Sound and particles
+    - sound{s=block.conduit.deactivate;v=2.0;p=0.8} @self
+    - sound{s=block.glass.break;v=2.0;p=0.5} @self
+    - particle{p=splash;amount=400;hS=8;vS=1.0} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=150;hS=8;vS=1.0} @self
+    
+    # damage
+    - damage{amount=30;ignoreArmor=false} @PlayersInRadius{r=8}
+    - throw{velocity=4;verticalVelocity=2} @PlayersInRadius{r=8}
+# hard version
+WaterTornadoAttackHard:
+  Conditions:
+    - targetwithin{d=22} true
+  Skills:
+    # Dialogue & Charge Audio
+    - message{cooldown=15;m="<caster.name><&co> &bSWALLOW THEM WHOLE, OCEAN VORTEX!"} @PlayersInRadius{r=45} 0.35
+    - sound{s=block.conduit.activate;v=2.0;p=0.4} @self
+    - stun{duration=120} @self
+   
+    # TORNADO FUNNEL PARTICLES (Rings 2 -> 4 -> 6 -> 8 -> 10)
+    - sound{s=block.beacon.ambient;v=2.0;p=0.8;repeat=8;repeatInterval=10} @self
+    
+    # Layer 1: Base (r=2, y=0.5)
+    - particle{p=dust;color=#00FFFF;size=1.2;amount=4;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=2;points=16;offsetY=0.5}
+    - particle{p=splash;amount=20;hS=1.5;vS=0.2;repeat=8;repeatInterval=10} @Ring{radius=2;points=12;offsetY=0.5}
+
+    # Layer 2: Mid-Low (r=4, y=2.5)
+    - particle{p=dust;color=#00E5FF;size=1.4;amount=4;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=4;points=20;offsetY=2.5}
+    - particle{p=falling_water;amount=20;hS=2.0;vS=0.2;repeat=8;repeatInterval=10} @Ring{radius=4;points=16;offsetY=2.5}
+
+    # Layer 3: Mid-High (r=6, y=5.0)
+    - particle{p=dust;color=#00BFFF;size=1.6;amount=4;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=6;points=24;offsetY=5.0}
+    - particle{p=splash;amount=25;hS=2.5;vS=0.3;repeat=8;repeatInterval=10} @Ring{radius=6;points=20;offsetY=5.0}
+
+    # Layer 4: Top Funnel (r=8, y=8.0)
+    - particle{p=dust;color=#00008B;size=1.8;amount=5;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=8;points=28;offsetY=8.0}
+    - particle{p=block_marker{type=WATER};amount=15;hS=3.0;vS=0.3;repeat=8;repeatInterval=10} @Ring{radius=8;points=20;offsetY=8.0}
+
+    # Vacuum Pull Waves
+    - skill{s=WaterTornadoSpinWaveHard} @self
+    - delay 25 
+    - skill{s=WaterTornadoSpinWaveHard} @self
+    - delay 25
+    - skill{s=WaterTornadoSpinWaveHard} @self
+    - delay 20
+    
+    # Detonation Impact
+    - skill{s=WaterTornadoImpactHard} @self
+
+WaterTornadoSpinWaveHard:
+  Skills:
+    - sound{s=item.trident.riptide_1;v=2.0;p=0.6} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @self
+    # Stronger inward pull + slow + ticking vortex damage
+    - velocity{x=0;y=0.2;z=1.5;mode=ADD;relative=true} @PlayersInRadius{r=18}
+    - potion{type=SLOW;duration=40;level=4} @PlayersInRadius{r=18}
+    - damage{amount=5;preventKnockback=true} @PlayersInRadius{r=12}
+
+WaterTornadoImpactHard:
+  Skills:
+    # Explosive Audio & Visual Burst
+    - sound{s=block.conduit.deactivate;v=2.0;p=0.5} @self
+    - sound{s=block.glass.break;v=2.0;p=0.3} @self
+    - particle{p=splash;amount=600;hS=10;vS=2.0;speed=0.6} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=200;hS=10;vS=2.0} @self
+    
+    # Massive Burst Damage & Concussion
+    - damage{amount=48;ignoreArmor=false} @PlayersInRadius{r=10}
+    - potion{type=CONFUSION;duration=120;level=1} @PlayersInRadius{r=10}
+    - throw{velocity=8;verticalVelocity=4} @PlayersInRadius{r=10}
+########################################################### Easy Water Tornado Skill Set ###########################################################
+
+WaterTornadoAttackEasy:
+  Skills:
+    # Dialogue
+    - message{m="<caster.name><&co> &bFeel the surge of the ocean!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=block.conduit.activate;v=2.0;p=0.6} @self
+    - stun{duration=120} @self
+   
+    # particles to mimic tornado 
+    - sound{s=block.beacon.ambient;v=2.0;p=1.0;repeat=8;repeatInterval=10} @self
+    - particle{p=dust;color=#00FFFF;size=1.2;amount=3;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=2;points=16;offsetY=0.5}
+    - particle{p=splash;amount=15;hS=1.5;vS=0.2;repeat=8;repeatInterval=10} @Ring{radius=2;points=12;offsetY=0.5}
+
+    - particle{p=dust;color=#00E5FF;size=1.4;amount=3;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=4;points=20;offsetY=2.5}
+    - particle{p=falling_water;amount=15;hS=2.0;vS=0.2;repeat=8;repeatInterval=10} @Ring{radius=4;points=16;offsetY=2.5}
+
+    - particle{p=dust;color=#00BFFF;size=1.6;amount=3;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=6;points=24;offsetY=5.0}
+    - particle{p=splash;amount=20;hS=2.5;vS=0.3;repeat=8;repeatInterval=10} @Ring{radius=6;points=20;offsetY=5.0}
+
+    - particle{p=dust;color=#00FFFF;size=1.8;amount=4;hS=0.1;vS=0.1;repeat=8;repeatInterval=10} @Ring{radius=8;points=28;offsetY=8.0}
+    - particle{p=block_marker{type=WATER};amount=10;hS=3.0;vS=0.3;repeat=8;repeatInterval=10} @Ring{radius=8;points=20;offsetY=8.0}
+
+    # trident sound and pull 
+    - skill{s=WaterTornadoSpinWaveEasy} @self
+    - delay 30 
+    - skill{s=WaterTornadoSpinWaveEasy} @self
+    - delay 30
+    - skill{s=WaterTornadoSpinWaveEasy} @self
+    - delay 20
+    # impact
+    - skill{s=WaterTornadoImpactEasy} @self
+
+WaterTornadoSpinWaveEasy:
+  Skills:
+    # Riptide sounds
+    - sound{s=item.trident.riptide_1;v=1.5;p=0.8} @self
+    - sound{s=entity.player.splash;v=1.5;p=0.7} @self
+    # pull (Gentler vacuum effect for Easy)
+    - velocity{x=0;y=0.1;z=0.3;mode=ADD;relative=true} @PlayersInRadius{r=14}
+
+WaterTornadoImpactEasy:
+  Skills:
+    # Sound and particles
+    - sound{s=block.conduit.deactivate;v=2.0;p=0.8} @self
+    - sound{s=block.glass.break;v=2.0;p=0.5} @self
+    - particle{p=splash;amount=400;hS=8;vS=1.0} @self
+    - particle{p=block_marker{type=POINTED_DRIPSTONE};amount=150;hS=8;vS=1.0} @self
+    
+    # damage & throw (Scaled down)
+    - damage{amount=12;ignoreArmor=false} @PlayersInRadius{r=8}
+    - throw{velocity=2;verticalVelocity=1} @PlayersInRadius{r=8}
+
+# same as before ( it is good just added dialouge and sound ) 
+WaterAuraRelease:
+  Skills:
+    # dialouge
+    - message{m="<caster.name><&co> &bWhat happened, Cant SEE ?"} @PlayersInRadius{r=30} 0.35
+    # sound
+    - sound{s=block.conduit.activate;v=1.5;p=1.2} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.8} @self
+    - particlesphere{particle=reddust;color=#0d3178;r=1;a=10;y=0.5} @Self
+    - particlesphere{particle=reddust;color=#0055ff;r=1;a=10;y=0.5} @Self
+    - particlesphere{particle=dripping_water;r=1;a=10;y=0.5} @Self
+    - particlering{particle=reddust;color=#0d3178;pts=64;r=3.5;a=20;y=0.5} @Self
+    - particlering{particle=dripping_water;pts=64;r=5;a=20;y=0.5} @Self
+    - particlering{particle=reddust;color=#0d3178;pts=64;r=6.5;a=20;y=0.5} @Self
+    - particlering{particle=dripping_water;pts=64;r=8;a=20;y=0.5} @Self
+    - particlering{particle=reddust;color=#0d3178;pts=64;r=9.5;a=20;y=0.5} @Self
+    - particlering{particle=dripping_water;pts=64;r=11;a=20;y=0.5} @Self
+    - delay 2
+    - damage{a=2;pi=true} @EIR{r=10}
+    - potion{type=BLINDNESS;duration=100;level=1} @EIR{r=10}
+# hard version
+WaterAuraReleaseHard:
+  Skills:
+    # Dialogue & Audio
+    - message{m="<caster.name><&co> &bWhat happened, Cant SEE ?"} @PlayersInRadius{r=30} 0.35
+    - sound{s=block.conduit.activate;v=1.5;p=1.2} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.8} @self
+    - sound{s=entity.elder_guardian.curse;v=1.0;p=0.8} @self
+
+    # Visual Particles
+    - particlesphere{particle=reddust;color=#0d3178;r=1;a=10;y=0.5} @Self
+    - particlesphere{particle=reddust;color=#0055ff;r=1;a=10;y=0.5} @Self
+    - particlesphere{particle=dripping_water;r=1;a=10;y=0.5} @Self
+    - particlering{particle=reddust;color=#0d3178;pts=64;r=3.5;a=20;y=0.5} @Self
+    - particlering{particle=dripping_water;pts=64;r=5;a=20;y=0.5} @Self
+    - particlering{particle=reddust;color=#0d3178;pts=64;r=6.5;a=20;y=0.5} @Self
+    - particlering{particle=dripping_water;pts=64;r=8;a=20;y=0.5} @Self
+    - particlering{particle=reddust;color=#0d3178;pts=64;r=9.5;a=20;y=0.5} @Self
+    - particlering{particle=dripping_water;pts=64;r=11;a=20;y=0.5} @Self
+
+    # Hard Tier Impact & Debuffs
+    - delay 2
+    - damage{a=8;pi=true} @EIR{r=10}
+    - potion{type=NAUSEA;duration=50;level=1} @EIR{r=10}
+    - potion{type=BLINDNESS;duration=50;level=1} @EIR{r=10}
+    - potion{type=SLOW;duration=160;level=3} @EIR{r=10}
+#### Easy Water Aura Release 
+WaterAuraReleaseEasy:
+  Skills:
+    # dialogue
+    - message{m="<caster.name><&co> &bWhat happened, Cant SEE ?"} @PlayersInRadius{r=30} 0.35
+    # sound
+    - sound{s=block.conduit.activate;v=1.5;p=1.2} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.8} @self
+    - particlesphere{particle=reddust;color=#0d3178;r=1;a=10;y=0.5} @Self
+    - particlesphere{particle=reddust;color=#0055ff;r=1;a=10;y=0.5} @Self
+    - particlesphere{particle=dripping_water;r=1;a=10;y=0.5} @Self
+    - particlering{particle=reddust;color=#0d3178;pts=64;r=3.5;a=20;y=0.5} @Self
+    - particlering{particle=dripping_water;pts=64;r=5;a=20;y=0.5} @Self
+    - particlering{particle=reddust;color=#0d3178;pts=64;r=6.5;a=20;y=0.5} @Self
+    - particlering{particle=dripping_water;pts=64;r=8;a=20;y=0.5} @Self
+    - particlering{particle=reddust;color=#0d3178;pts=64;r=9.5;a=20;y=0.5} @Self
+    - particlering{particle=dripping_water;pts=64;r=11;a=20;y=0.5} @Self
+    - delay 2
+    # Damage & Blindness (Scaled Down)
+    - damage{a=1;pi=true} @EIR{r=10}
+    - potion{type=BLINDNESS;duration=50;level=1} @EIR{r=10}
+
+# same ability as before ( added sounds and dialouge )
+MHWaterHold:
+  Skills:
+  - message{m="<caster.name><&co> &bNowhere to Run!"} @PlayersInRadius{r=30} 0.35
+  - sound{s=entity.player.attack.sweep} @Origin
+  - missile{v=25;hnp=false;onTick=MHWaterHoldTick;onHit=MHWaterHoldEnd;hO=25;ham=true} @EIR{r=20;sort=NEAREST}
+  - stun{d=40} @self
+MHWaterHoldTick:
+  Skills:
+  - particlesphere{particle=reddust;color=#0055ff;a=5;r=0.5;y=0.5;repeat=20;repeatInterval=3} @origin
+  - particlesphere{particle=reddust;color=#0d3178;a=5;r=0.5;y=0.5;repeat=20;repeatInterval=3} @origin
+MHWaterHoldEnd:
+  Skills:
+  - sound{s=entity.ghast.shoot;v=0.2} @Origin
+  - particlesphere{particle=reddust;color=#0055ff;a=15;r=1;y=0.5;repeat=20;repeatInterval=3}
+  - particlesphere{particle=reddust;color=#0d3178;a=15;r=1;y=0.5;repeat=20;repeatInterval=3}
+  - velocity{m=1;y=1.5;repeat=10;delay=1;repeatInterval=2}
+  - delay 5
+  - stun{d=40}
+  - damage{a=5}
+  - delay 40
+  - skill{s=MHWaterHoldHardRelease} @target
+
+MHWaterHoldHardRelease:
+  Skills:
+    # sound like water burst 
+    - sound{s=entity.player.splash;v=2.0;p=0.6} @self
+    - sound{s=block.conduit.deactivate;v=1.8;p=0.8} @self
+    - sound{s=entity.generic.explode;v=0.6;p=1.5} @self
+
+    # Particles 
+    - particle{p=splash;amount=75;hS=1.2;vS=1.2} @self
+    - particle{p=dust;color=#0055ff;amount=40;hS=1.2;vS=1.2} @self
+    - particle{p=dust;color=#0d3178;amount=30;hS=1.0;vS=1.0} @self
+    - particle{p=block_marker{type=WATER};amount=15;hS=0.8;vS=0.8} @self
+
+    # Smash
+    - velocity{x=0;y=-2.2;z=0;mode=ADD} @self
+    - damage{amount=3;ignoreArmor=false} @self
+
+#hard version 
+MHWaterHoldHard:
+  Skills:
+    - message{m="<caster.name><&co> &bNowhere to Run!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=entity.player.attack.sweep} @Origin
+    - missile{v=25;hnp=false;onTick=MHWaterHoldHardTick;onHit=MHWaterHoldHardEnd;hO=25;ham=true} @EIR{r=15;sort=NEAREST}
+    - stun{d=30} @self
+MHWaterHoldHardTick:
+  Skills:
+    - particlesphere{particle=reddust;color=#0055ff;a=5;r=0.5;y=0.5;repeat=40;repeatInterval=4} @origin
+    - particlesphere{particle=reddust;color=#0d3178;a=5;r=0.5;y=0.5;repeat=40;repeatInterval=4} @origin
+MHWaterHoldHardEnd:
+  Skills:
+    - sound{s=entity.ghast.shoot;v=0.2} @Origin
+    - particlesphere{particle=reddust;color=#0055ff;a=15;r=1;y=0.5;repeat=40;repeatInterval=4}
+    - particlesphere{particle=reddust;color=#0d3178;a=15;r=1;y=0.5;repeat=40;repeatInterval=4}
+    - velocity{m=1;y=1.5;repeat=10;delay=1;repeatInterval=2}
+    - delay 5
+    - stun{d=20}
+    - damage{a=8}
+    - delay 20
+    - skill{s=MHWaterHoldHardRelease} @target
+## Easy Water Hold 
+MHWaterHoldEasy:
+  Skills:
+    - message{m="<caster.name><&co> &bNowhere to Run!"} @PlayersInRadius{r=30} 0.35
+    - sound{s=entity.player.attack.sweep} @Origin
+    - missile{v=25;hnp=false;onTick=MHWaterHoldTickEasy;onHit=MHWaterHoldEndEasy;hO=25;ham=true} @EIR{r=20;sort=NEAREST}
+    - stun{d=40} @self
+
+MHWaterHoldTickEasy:
+  Skills:
+    - particlesphere{particle=reddust;color=#0055ff;a=5;r=0.5;y=0.5;repeat=20;repeatInterval=3} @origin
+    - particlesphere{particle=reddust;color=#0d3178;a=5;r=0.5;y=0.5;repeat=20;repeatInterval=3} @origin
+
+MHWaterHoldEndEasy:
+  Skills:
+    - sound{s=entity.ghast.shoot;v=0.2} @Origin
+    - particlesphere{particle=reddust;color=#0055ff;a=15;r=1;y=0.5;repeat=20;repeatInterval=3}
+    - particlesphere{particle=reddust;color=#0d3178;a=15;r=1;y=0.5;repeat=20;repeatInterval=3}
+    # Reduced upward lift velocity for Easy
+    - velocity{m=1;y=0.6;repeat=10;delay=1;repeatInterval=2}
+    - delay 5
+    # Reduced stun duration (40 -> 20 ticks)
+    - stun{d=20}
+    - damage{a=2}
+    - delay 40
+    - skill{s=MHWaterHoldReleaseEasy} @target
+
+MHWaterHoldReleaseEasy:
+  Skills:
+    # sound like water burst 
+    - sound{s=entity.player.splash;v=2.0;p=0.6} @self
+    - sound{s=block.conduit.deactivate;v=1.8;p=0.8} @self
+    - sound{s=entity.generic.explode;v=0.6;p=1.5} @self
+
+    # Particles 
+    - particle{p=splash;amount=75;hS=1.2;vS=1.2} @self
+    - particle{p=dust;color=#0055ff;amount=40;hS=1.2;vS=1.2} @self
+    - particle{p=dust;color=#0d3178;amount=30;hS=1.0;vS=1.0} @self
+    - particle{p=block_marker{type=WATER};amount=15;hS=0.8;vS=0.8} @self
+
+    # Smash (Softened downward force & damage)
+    - velocity{x=0;y=-1.0;z=0;mode=ADD} @self
+    - damage{amount=1;ignoreArmor=false} @self
+
+# same as before ( it is good )
+MHWaterSlash:
+  Skills:
+  - slash{onPoint=MHWaterSlashTick;oh=MHWaterSlashHit;y=0.5;FromOrigin=true;w=3;fo=0.5;x=0;h=2;yaw=0;d=3;roll=45;r=3;a=90;d=3} @forward
+  - slash{onPoint=MHWaterSlashTick;oh=MHWaterSlashHit;y=0.5;FromOrigin=true;w=3;fo=0.5;x=0;h=2;yaw=0;d=3;roll=135;r=3;a=90;d=3} @forward
+MHWaterSlashTick:
+  Skills:
+  - particle{particle=reddust;color=#0055ff;a=3;r=2;y=0.5} @origin
+  - particle{particle=reddust;color=#0d3178;a=3;r=2;y=0.5} @origin
+  - sound{s=block.water.ambient;v=0.6;p=1} @Origin
+MHWaterSlashHit:
+  Skills:
+  - damage{a=8;pi=true;ignoreArmor=true;element=PHYSICAL;ignoreImmunity=true;ignoreenchantments=true}
+# hard version
+MHWaterSlashHard:
+  Skills:
+    # Cross-Slash Pattern (Wider 120-degree Arc, 4.5 Block Reach)
+    - slash{onPoint=MHWaterSlashTickHard;oh=MHWaterSlashHitHard;y=0.5;FromOrigin=true;w=3.5;fo=0.5;x=0;h=2.5;yaw=0;d=3;roll=45;r=4.5;a=120} @forward
+    - slash{onPoint=MHWaterSlashTickHard;oh=MHWaterSlashHitHard;y=0.5;FromOrigin=true;w=3.5;fo=0.5;x=0;h=2.5;yaw=0;d=3;roll=135;r=4.5;a=120} @forward
+    - sound{s=entity.player.attack.sweep;v=1.8;p=0.6} @self
+    - sound{s=item.trident.riptide_1;v=1.5;p=1.2} @self
+
+MHWaterSlashTickHard:
+  Skills:
+    - particle{particle=reddust;color=#0055ff;a=5;r=0.2;y=0.5} @origin
+    - particle{particle=reddust;color=#0d3178;a=5;r=0.2;y=0.5} @origin
+    - particle{particle=splash;a=3;hS=0.1;vS=0.1} @origin
+    - sound{s=block.water.ambient;v=0.8;p=1.4} @Origin
+
+MHWaterSlashHitHard:
+  Skills:
+    # 16 True Damage (Ignores Armor & Immunity)
+    - damage{a=16;pi=true;ignoreArmor=true;element=PHYSICAL;ignoreImmunity=true;ignoreenchantments=true}
+    # Deep Laceration Bleed & Stagger
+    - potion{type=WITHER;duration=60;level=1}
+    - throw{velocity=3;verticalVelocity=0.5}
+    - sound{s=entity.player.hurt_sweet_berry_bush;v=1.5;p=0.8}
+#### Easy Water Slash
+MHWaterSlashEasy:
+  Skills:
+    - slash{onPoint=MHWaterSlashTickEasy;oh=MHWaterSlashHitEasy;y=0.5;FromOrigin=true;w=3;fo=0.5;x=0;h=2;yaw=0;d=3;roll=45;r=3;a=90} @forward
+    - slash{onPoint=MHWaterSlashTickEasy;oh=MHWaterSlashHitEasy;y=0.5;FromOrigin=true;w=3;fo=0.5;x=0;h=2;yaw=0;d=3;roll=135;r=3;a=90} @forward
+
+MHWaterSlashTickEasy:
+  Skills:
+    - particle{particle=reddust;color=#0055ff;a=3;r=2;y=0.5} @origin
+    - particle{particle=reddust;color=#0d3178;a=3;r=2;y=0.5} @origin
+    - sound{s=block.water.ambient;v=0.6;p=1} @Origin
+
+MHWaterSlashHitEasy:
+  Skills:
+    - damage{a=4;pi=true;ignoreArmor=true;element=PHYSICAL;ignoreImmunity=true;ignoreenchantments=true}
+
+# spawn / death sequnce
+MingHuaSpawn:
+  Skills:
+    # dialouge
+    - message{m="<caster.name><&co> &bThe tides obey my every command... You stand no chance!"} @PlayersInRadius{r=40} 
+    
+    # sound 
+    - sound{s=block.conduit.activate;v=2.0;p=0.7} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @self
+    - sound{s=item.trident.riptide_3;v=1.5;p=0.8} @self
+
+    # water visuals 
+    - particle{p=dust;color=#00FFFF;amount=60;hS=0.8;vS=2.5} @self
+    - particle{p=dust;color=#0d3178;amount=40;hS=0.8;vS=2.5} @self
+    - particle{p=splash;amount=150;hS=2.0;vS=2.0} @self
+    - particle{p=block_marker{type=WATER};amount=25;hS=1.0;vS=1.5} @self
+
+    # push campers away
+    - throw{velocity=1.2;verticalVelocity=0.3} @PlayersInRadius{r=6}
+
+
+MingHuaDeath:
+  Skills:
+    # Dialogue
+    - message{m="<caster.name><&co> &3Impossible... The ocean... cannot be vanquished..."} @PlayersInRadius{r=40}
+    
+    # end audio
+    - sound{s=block.conduit.deactivate;v=2.0;p=0.5} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.4} @self
+    - sound{s=block.glass.break;v=1.5;p=0.6} @self
+
+    # water visuals
+    - particle{p=splash;amount=250;hS=3.0;vS=2.0} @self
+    - particle{p=falling_water;amount=100;hS=2.5;vS=2.0} @self
+    - particle{p=dust;color=#0055ff;amount=80;hS=2.0;vS=1.5} @self
+    - particle{p=dust;color=#0d3178;amount=60;hS=2.0;vS=1.5} @self
+
+    # bit rain effect
+    - particle{p=rain;amount=80;hS=3.0;vS=3.0} @self
+
+# bubble prison 
+WaterBubblePrison:
+  Conditions:
+    - targetwithin 20
+  Skills:
+     # dialouge
+    - message{m="<caster.name><&co> &bNowhere to Run !"} @PlayersInRadius{r=40} 0.35
+    - sound{s=entity.player.attack.sweep;v=1.2;p=0.8} @self
+    - sound{s=block.conduit.activate;v=1.5;p=1.2} @self
+    
+    # Water Missile
+    - missile{v=22;hnp=false;mr=10;onTick=WaterBubblePrisonTick;onHit=WaterBubblePrisonHit;hO=25;ham=true} @target
+
+WaterBubblePrisonTick:
+  Skills:
+    - particle{p=dust;color=#00BFFF;amount=4;hS=0.1;vS=0.1} @origin
+    - particle{p=dust;color=#0d3178;amount=4;hS=0.1;vS=0.1} @origin
+    - particle{p=splash;amount=3;hS=0.1;vS=0.1} @origin
+
+WaterBubblePrisonHit:
+  Skills:
+    # sounds
+    - sound{s=block.conduit.attack.target;v=1.8;p=1.0} @target
+    - sound{s=entity.player.splash;v=1.5;p=0.8} @target
+    - sound{s=entity.player.drown;v=1.8;p=1.0} @target
+    
+    # particles
+    - potion{type=LEVITATION;duration=50;level=1} @target
+    - potion{type=SLOW;duration=50;level=4} @target  
+    # more particles
+    - skill{s=WaterBubblePrisonSpin} @target ~onTimer{repeat=22;repeatInterval=2}
+    
+    - delay 45
+    - skill{s=WaterBubblePrisonExplode} @target
+
+
+WaterBubblePrisonSpin:
+  Skills:  
+    - particlesphere{p=dust;color=#00BFFF;amount=30;radius=3;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+    - particlesphere{p=dust;color=#0d3178;amount=30;radius=3;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+    - particle{p=splash;amount=8;hS=0.4;vS=0.4;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+    - particle{p=falling_water;amount=6;hS=0.3;vS=0.3;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+
+
+WaterBubblePrisonExplode:
+  Skills:
+    # pop sound
+    - sound{s=block.conduit.deactivate;v=2.0;p=0.8} @target
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @target
+    - sound{s=entity.generic.explode;v=0.8;p=1.4} @target
+    
+    # moreeeeeeeeee particlesssss
+    - particle{p=splash;amount=80;hS=1.2;vS=1.2} @target{offsetY=1.0}
+    - particle{p=dust;color=#00BFFF;amount=40;hS=1.2;vS=1.2} @target{offsetY=1.0}
+    - particle{p=dust;color=#0d3178;amount=30;hS=1.0;vS=1.0} @target{offsetY=1.0}
+    - particle{p=block_marker{type=WATER};amount=12;hS=0.8;vS=0.8} @target{offsetY=1.0}
+
+    # impact
+    - potion{type=LEVITATION;duration=0;level=0} @target
+    - potion{type=SLOW;duration=0;level=0} @target
+    - throw{velocity=0;verticalVelocity=-2.0} @target
+    - damage{amount=10;ignoreArmor=false} @target
+# hard version
+WaterBubblePrisonHard:
+  Conditions:
+    - targetwithin 22
+  Skills:
+    # Dialogue & Audio
+    - message{m="<caster.name><&co> &bNOWHERE TO RUN!"} @PlayersInRadius{r=40} 0.35
+    - sound{s=entity.player.attack.sweep;v=1.5;p=0.6} @self
+    - sound{s=block.conduit.activate;v=2.0;p=0.8} @self
+    
+    # High-Velocity Water Missile
+    - missile{v=30;hnp=false;mr=10;onTick=WaterBubblePrisonTickHard;onHit=WaterBubblePrisonHitHard;hO=25;ham=true} @target
+
+WaterBubblePrisonTickHard:
+  Skills:
+    - particle{p=dust;color=#00BFFF;amount=6;hS=0.1;vS=0.1} @origin
+    - particle{p=dust;color=#0d3178;amount=6;hS=0.1;vS=0.1} @origin
+    - particle{p=splash;amount=5;hS=0.1;vS=0.1} @origin
+
+WaterBubblePrisonHitHard:
+  Skills:
+    # Trap SFX & Drowning Audio
+    - sound{s=block.conduit.attack.target;v=2.0;p=0.8} @target
+    - sound{s=entity.player.splash;v=2.0;p=0.6} @target
+    - sound{s=entity.player.drown;v=2.0;p=0.8} @target
+    - sound{s=entity.elder_guardian.curse;v=1.0;p=1.2} @target
+    
+    # Extended Trap Suspension (70 Ticks / 3.5s) & True Imprisonment
+    - potion{type=LEVITATION;duration=70;level=1} @target
+    - potion{type=SLOW;duration=70;level=6} @target 
+    
+    # Visual Bubble Enclosure
+    - skill{s=WaterBubblePrisonSpinHard} @target ~onTimer{repeat=32;repeatInterval=2}
+    
+    # Explode Delayed Timing
+    - delay 65
+    - skill{s=WaterBubblePrisonExplodeHard} @target
+
+WaterBubblePrisonSpinHard:
+  Skills: 
+    - particlesphere{p=dust;color=#00BFFF;amount=40;radius=3;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+    - particlesphere{p=dust;color=#0d3178;amount=40;radius=3;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+    - particle{p=splash;amount=12;hS=0.4;vS=0.4;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+    - particle{p=falling_water;amount=10;hS=0.3;vS=0.3;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+
+WaterBubblePrisonExplodeHard:
+  Skills:
+    # Explosive Pop SFX
+    - sound{s=block.conduit.deactivate;v=2.0;p=0.5} @target
+    - sound{s=entity.player.splash;v=2.0;p=0.3} @target
+    - sound{s=entity.generic.explode;v=1.2;p=1.2} @target
+    
+    # Burst Particle Explosion
+    - particle{p=splash;amount=120;hS=1.5;vS=1.5} @target{offsetY=1.0}
+    - particle{p=dust;color=#00BFFF;amount=60;hS=1.5;vS=1.5} @target{offsetY=1.0}
+    - particle{p=dust;color=#0d3178;amount=50;hS=1.2;vS=1.2} @target{offsetY=1.0}
+    - particle{p=block_marker{type=WATER};amount=20;hS=1.0;vS=1.0} @target{offsetY=1.0}
+
+    # Slam Impact & Debuffs
+    - potion{type=LEVITATION;duration=0;level=0} @target
+    - potion{type=SLOW;duration=0;level=0} @target
+    - throw{velocity=0;verticalVelocity=-4.0} @target
+    - damage{amount=28;ignoreArmor=false} @target
+    - potion{type=WITHER;duration=80;level=1} @target  
+
+WaterBubblePrisonEasy:
+  Conditions:
+    - targetwithin 20
+  Skills:
+    # dialogue
+    - message{m="<caster.name><&co> &bNowhere to Run !"} @PlayersInRadius{r=40} 0.35
+    - sound{s=entity.player.attack.sweep;v=1.2;p=0.8} @self
+    - sound{s=block.conduit.activate;v=1.5;p=1.2} @self
+    
+    # Water Missile
+    - missile{v=22;hnp=false;mr=10;onTick=WaterBubblePrisonTickEasy;onHit=WaterBubblePrisonHitEasy;hO=25;ham=true} @target
+
+WaterBubblePrisonTickEasy:
+  Skills:
+    - particle{p=dust;color=#00BFFF;amount=4;hS=0.1;vS=0.1} @origin
+    - particle{p=dust;color=#0d3178;amount=4;hS=0.1;vS=0.1} @origin
+    - particle{p=splash;amount=3;hS=0.1;vS=0.1} @origin
+
+WaterBubblePrisonHitEasy:
+  Skills:
+    # sounds
+    - sound{s=block.conduit.attack.target;v=1.8;p=1.0} @target
+    - sound{s=entity.player.splash;v=1.5;p=0.8} @target
+    - sound{s=entity.player.drown;v=1.8;p=1.0} @target
+    
+    # debuffs (Reduced duration to 25 ticks, SLOW level to 1)
+    - potion{type=LEVITATION;duration=25;level=1} @target
+    - potion{type=SLOW;duration=25;level=1} @target  
+    
+    # particle visuals
+    - skill{s=WaterBubblePrisonSpinEasy} @target ~onTimer{repeat=22;repeatInterval=2}
+    
+    - delay 25
+    - skill{s=WaterBubblePrisonExplodeEasy} @target
+
+WaterBubblePrisonSpinEasy:
+  Skills:  
+    - particlesphere{p=dust;color=#00BFFF;amount=30;radius=3;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+    - particlesphere{p=dust;color=#0d3178;amount=30;radius=3;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+    - particle{p=splash;amount=8;hS=0.4;vS=0.4;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+    - particle{p=falling_water;amount=6;hS=0.3;vS=0.3;repeat=5;repeatInterval=10} @target{offsetY=1.0}
+
+WaterBubblePrisonExplodeEasy:
+  Skills:
+    # pop sound
+    - sound{s=block.conduit.deactivate;v=2.0;p=0.8} @target
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @target
+    - sound{s=entity.generic.explode;v=0.8;p=1.4} @target
+    
+    # particles
+    - particle{p=splash;amount=80;hS=1.2;vS=1.2} @target{offsetY=1.0}
+    - particle{p=dust;color=#00BFFF;amount=40;hS=1.2;vS=1.2} @target{offsetY=1.0}
+    - particle{p=dust;color=#0d3178;amount=30;hS=1.0;vS=1.0} @target{offsetY=1.0}
+    - particle{p=block_marker{type=WATER};amount=12;hS=0.8;vS=0.8} @target{offsetY=1.0}
+
+    # impact (Reduced damage to 5, softened slam)
+    - potion{type=LEVITATION;duration=0;level=0} @target
+    - potion{type=SLOW;duration=0;level=0} @target
+    - throw{velocity=0;verticalVelocity=-0.8} @target
+    - damage{amount=5;ignoreArmor=false} @target
+
+# bermuda triangle 
+Whirlpool:
+  Conditions:
+    - targetwithin 16
+  Skills:
+    - message{m="<caster.name><&co> &bNowhere to Run !"} @PlayersInRadius{r=40} 0.35
+    # opening sounds 
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @self
+    - sound{s=block.conduit.activate;v=1.5;p=0.8} @self
+    - sound{s=item.trident.riptide_1;v=1.2;p=0.6} @self
+    - stun{duration=120} @self
+    # particles
+    - particle{p=dust;color=#00BFFF;amount=80;hS=3.5;vS=0.2;repeat=8;repeatInterval=10} @self
+    - particle{p=splash;amount=60;hS=3.5;vS=0.2;repeat=8;repeatInterval=10} @self
+    
+    # pull 1
+    - skill{s=WhirlpoolPullPulse} @self
+    
+    # pull 2
+    - delay 20
+    - skill{s=WhirlpoolPullPulse} @self
+    
+    # pull 3
+    - delay 20
+    - skill{s=WhirlpoolPullPulse} @self
+    - skill{s=WhirlpoolFinalBurst} @self
+
+
+WhirlpoolPullPulse:
+  Skills:
+    - sound{s=entity.player.swim;v=1.5;p=0.6} @self
+    - particle{p=dust;color=#00BFFF;points=20;radius=2.5;repeat=8;repeatInterval=10} @Ring{offsetY=0.1;spin=30}
+    - particle{p=dust;color=#0d3178;points=12;radius=1.0;repeat=8;repeatInterval=10} @Ring{offsetY=0.1;spin=-40}
+    - particle{p=falling_water;amount=15;hS=1.0;vS=0.2;repeat=8;repeatInterval=10} @self
+    - velocity{x=0;y=0.35;z=1.5;mode=ADD;relative=true} @PlayersInRadius{r=15}
+
+WhirlpoolFinalBurst:
+  Skills:
+    # impact sounds
+    - sound{s=entity.hostile.splash;v=2.0;p=0.7} @self
+    - sound{s=block.conduit.attack.target;v=1.5;p=1.2} @self
+    - particle{p=splash;amount=120;hS=1.5;vS=1.5} @self
+    - particle{p=dust;color=#00BFFF;amount=50;hS=1.0;vS=2.0} @self
+    - particle{p=block_marker{type=WATER};amount=15;hS=1.0;vS=1.0} @self
+    # impact
+    - damage{amount=8;ignoreArmor=false} @PlayersInRadius{r=4}
+    - potion{type=SLOW;duration=60;level=2} @PlayersInRadius{r=4}
+# hard version
+WhirlpoolHard:
+  Conditions:
+    - targetwithin 18
+  Skills:
+    # Dialogue & Audio
+    - message{m="<caster.name><&co> &bGet back here!"} @PlayersInRadius{r=40} 0.35
+    - sound{s=entity.player.splash;v=2.0;p=0.4} @self
+    - sound{s=block.conduit.activate;v=2.0;p=0.6} @self
+    - sound{s=item.trident.riptide_1;v=1.8;p=0.4} @self
+    - stun{duration=120} @self
+    
+    # Visual Particles
+    - particle{p=dust;color=#00BFFF;amount=120;hS=4.5;vS=0.3;repeat=8;repeatInterval=10} @self
+    - particle{p=splash;amount=100;hS=4.5;vS=0.3;repeat=8;repeatInterval=10} @self
+    
+    # Pull 1
+    - skill{s=WhirlpoolPullPulseHard} @self
+    
+    # Pull 2
+    - delay 20
+    - skill{s=WhirlpoolPullPulseHard} @self
+    
+    # Pull 3 & Final Burst
+    - delay 20
+    - skill{s=WhirlpoolPullPulseHard} @self
+    - skill{s=WhirlpoolFinalBurstHard} @self
+
+
+WhirlpoolPullPulseHard:
+  Skills:
+    - sound{s=entity.player.swim;v=2.0;p=0.4} @self
+    - particle{p=dust;color=#00BFFF;points=28;radius=3.5;repeat=8;repeatInterval=10} @Ring{offsetY=0.1;spin=45}
+    - particle{p=dust;color=#0d3178;points=20;radius=1.5;repeat=8;repeatInterval=10} @Ring{offsetY=0.1;spin=-60}
+    - particle{p=falling_water;amount=25;hS=1.5;vS=0.3;repeat=8;repeatInterval=10} @self
+    
+    # Aggressive Vacuum & Ticking Vortex Damage
+    - velocity{x=0;y=0.2;z=2.8;mode=ADD;relative=true} @PlayersInRadius{r=18}
+    - potion{type=SLOW;duration=40;level=5} @PlayersInRadius{r=18}
+    - damage{amount=4;preventKnockback=true} @PlayersInRadius{r=14}
+
+WhirlpoolFinalBurstHard:
+  Skills:
+    # Heavy Impact SFX
+    - sound{s=entity.hostile.splash;v=2.0;p=0.4} @self
+    - sound{s=block.conduit.attack.target;v=2.0;p=0.8} @self
+    - sound{s=entity.generic.explode;v=1.2;p=0.6} @self
+    
+    # Dense Blast Particles
+    - particle{p=splash;amount=250;hS=2.5;vS=2.0} @self
+    - particle{p=dust;color=#00BFFF;amount=100;hS=2.0;vS=2.5} @self
+    - particle{p=dust;color=#0d3178;amount=80;hS=2.0;vS=2.0} @self
+    - particle{p=block_marker{type=WATER};amount=30;hS=1.5;vS=1.5} @self
+    
+    # Crushing Burst Damage & Pressure Debuffs
+    - damage{amount=32;ignoreArmor=false} @PlayersInRadius{r=7}
+    - potion{type=CONFUSION;duration=160;level=1} @PlayersInRadius{r=7}
+    - potion{type=WITHER;duration=80;level=1} @PlayersInRadius{r=7}
+    - throw{velocity=4;verticalVelocity=1.5} @PlayersInRadius{r=7}
+#### Easy Whirlpool
+WhirlpoolEasy:
+  Conditions:
+    - targetwithin 16
+  Skills:
+    - message{m="<caster.name><&co> &bNowhere to Run !"} @PlayersInRadius{r=40} 0.35
+    # opening sounds 
+    - sound{s=entity.player.splash;v=2.0;p=0.5} @self
+    - sound{s=block.conduit.activate;v=1.5;p=0.8} @self
+    - sound{s=item.trident.riptide_1;v=1.2;p=0.6} @self
+    - stun{duration=120} @self
+    # particles
+    - particle{p=dust;color=#00BFFF;amount=80;hS=3.5;vS=0.2;repeat=8;repeatInterval=10} @self
+    - particle{p=splash;amount=60;hS=3.5;vS=0.2;repeat=8;repeatInterval=10} @self
+    
+    # pull 1
+    - skill{s=WhirlpoolPullPulseEasy} @self
+    
+    # pull 2
+    - delay 20
+    - skill{s=WhirlpoolPullPulseEasy} @self
+    
+    # pull 3
+    - delay 20
+    - skill{s=WhirlpoolPullPulseEasy} @self
+    - skill{s=WhirlpoolFinalBurstEasy} @self
+
+WhirlpoolPullPulseEasy:
+  Skills:
+    - sound{s=entity.player.swim;v=1.5;p=0.6} @self
+    - particle{p=dust;color=#00BFFF;points=20;radius=2.5;repeat=8;repeatInterval=10} @Ring{offsetY=0.1;spin=30}
+    - particle{p=dust;color=#0d3178;points=12;radius=1.0;repeat=8;repeatInterval=10} @Ring{offsetY=0.1;spin=-40}
+    - particle{p=falling_water;amount=15;hS=1.0;vS=0.2;repeat=8;repeatInterval=10} @self
+    # Gentle pull velocity for Easy variant
+    - velocity{x=0;y=0.15;z=0.7;mode=ADD;relative=true} @PlayersInRadius{r=15}
+
+WhirlpoolFinalBurstEasy:
+  Skills:
+    # impact sounds
+    - sound{s=entity.hostile.splash;v=2.0;p=0.7} @self
+    - sound{s=block.conduit.attack.target;v=1.5;p=1.2} @self
+    - particle{p=splash;amount=120;hS=1.5;vS=1.5} @self
+    - particle{p=dust;color=#00BFFF;amount=50;hS=1.0;vS=2.0} @self
+    - particle{p=block_marker{type=WATER};amount=15;hS=1.0;vS=1.0} @self
+    # impact (Reduced damage & debuffs)
+    - damage{amount=4;ignoreArmor=false} @PlayersInRadius{r=4}
+    - potion{type=SLOW;duration=30;level=1} @PlayersInRadius{r=4}
+
+# 3 dashes 
+MingHuaCurrentRush:
+  Conditions:
+    - targetwithin{d=20} true
+  Skills:
+    - message{m="<caster.name><&co> &bKeep Up if you can!"} @PlayersInRadius{r=40} 0.35
+    - potion{type=SLOW;duration=10;level=10} @self
+    - sound{s=item.trident.riptide_1;v=1.7;p=1.4} @self
+    - sound{s=entity.player.swim;v=1.5;p=1.2} @self
+    - delay 6
+    - skill{s=MHCurrentRushDash1} @self
+MHCurrentRushDash1:
+  Skills:
+    - lunge{velocity=2.0;velocityY=0.15} @target
+    - sound{s=item.trident.riptide_2;v=1.5;p=1.2} @self
+    - sound{s=entity.hostile.splash;v=1.5;p=1.1} @self
+    - particleline{p=falling_water;amount=20;fromSelf=true} @target
+    - particleline{p=dust;color=#00BFFF;amount=25;fromSelf=true} @target
+    - delay 15
+    - skill{s=MHCurrentRushDash2} @self
+MHCurrentRushDash2:
+  Skills:
+    - lunge{velocity=2.3;velocityY=0.15} @target
+    - sound{s=item.trident.riptide_2;v=1.7;p=1.0} @self
+    - sound{s=entity.player.swim;v=1.6;p=1.0} @self
+    - particleline{p=splash;amount=25;fromSelf=true} @target
+    - particleline{p=dust;color=#3FDFFF;amount=25;fromSelf=true} @target
+    - delay 15
+    - skill{s=MHCurrentRushDash3} @self
+MHCurrentRushDash3:
+  Skills:
+    - lunge{velocity=2.8;velocityY=0.2} @target
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.9} @self
+    - sound{s=entity.hostile.splash;v=2.0;p=0.8} @self
+    - sound{s=entity.player.attack.strong;v=1.6;p=0.8} @self
+    - particleline{p=falling_water;amount=30;fromSelf=true} @target
+    - particleline{p=dust;color=#00FFFF;amount=35;fromSelf=true} @target
+    - particle{p=splash;amount=80;hS=1.2;vS=0.6} @self
+    - damage{amount=16} @PlayersInRadius{r=3}
+    - throw{velocity=1.5;verticalVelocity=0.4} @PlayersInRadius{r=3}
+# hard version
+MingHuaCurrentRushHard:
+  Conditions:
+    - targetwithin{d=22} true
+  Skills:
+    # Dialogue & Telegraph
+    - message{m="<caster.name><&co> &bYOU CANNOT OUTRUN THE CURRENT!"} @PlayersInRadius{r=40} 0.35
+    - potion{type=SLOW;duration=6;level=10} @self
+    - sound{s=item.trident.riptide_1;v=2.0;p=1.6} @self
+    - sound{s=entity.player.swim;v=1.8;p=1.4} @self
+    - delay 4
+    - skill{s=MHCurrentRushDash1Hard} @self
+
+MHCurrentRushDash1Hard:
+  Skills:
+    - lunge{velocity=3.2;velocityY=0.2} @target
+    - sound{s=item.trident.riptide_2;v=1.8;p=1.4} @self
+    - sound{s=entity.hostile.splash;v=1.8;p=1.3} @self
+    - particleline{p=falling_water;amount=25;fromSelf=true} @target
+    - particleline{p=dust;color=#00BFFF;amount=30;fromSelf=true} @target
+    # Trample Contact Damage
+    - damage{amount=8} @PlayersInRadius{r=2.5}
+    - potion{type=SLOW;duration=30;level=3} @PlayersInRadius{r=2.5}
+    - delay 8
+    - skill{s=MHCurrentRushDash2Hard} @self
+
+MHCurrentRushDash2Hard:
+  Skills:
+    - lunge{velocity=3.8;velocityY=0.2} @target
+    - sound{s=item.trident.riptide_2;v=2.0;p=1.2} @self
+    - sound{s=entity.player.swim;v=1.8;p=1.2} @self
+    - particleline{p=splash;amount=30;fromSelf=true} @target
+    - particleline{p=dust;color=#3FDFFF;amount=30;fromSelf=true} @target
+    # Trample Contact Damage
+    - damage{amount=10} @PlayersInRadius{r=2.5}
+    - potion{type=SLOW;duration=30;level=3} @PlayersInRadius{r=2.5}
+    - delay 8
+    - skill{s=MHCurrentRushDash3Hard} @self
+
+MHCurrentRushDash3Hard:
+  Skills:
+    - lunge{velocity=4.5;velocityY=0.25} @target
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.7} @self
+    - sound{s=entity.hostile.splash;v=2.0;p=0.6} @self
+    - sound{s=entity.player.attack.strong;v=2.0;p=0.6} @self
+    - sound{s=entity.generic.explode;v=1.0;p=1.2} @self
+    
+    # Dense Impact Visuals
+    - particleline{p=falling_water;amount=40;fromSelf=true} @target
+    - particleline{p=dust;color=#00FFFF;amount=45;fromSelf=true} @target
+    - particle{p=splash;amount=120;hS=1.8;vS=0.8} @self
+    - particle{p=block_marker{type=WATER};amount=25;hS=1.2;vS=0.8} @self
+    
+    # Heavy Slam Damage & CC
+    - damage{amount=34;ignoreArmor=false} @PlayersInRadius{r=5}
+    - potion{type=SLOW;duration=80;level=4} @PlayersInRadius{r=5}
+    - potion{type=WITHER;duration=60;level=1} @PlayersInRadius{r=5}
+    - throw{velocity=3.0;verticalVelocity=1.2} @PlayersInRadius{r=5}
+#### Easy Current Rush 
+MingHuaCurrentRushEasy:
+  Conditions:
+    - targetwithin{d=20} true
+  Skills:
+    - message{m="<caster.name><&co> &bKeep Up if you can!"} @PlayersInRadius{r=40} 0.35
+    - potion{type=SLOW;duration=10;level=10} @self
+    - sound{s=item.trident.riptide_1;v=1.7;p=1.4} @self
+    - sound{s=entity.player.swim;v=1.5;p=1.2} @self
+    - delay 6
+    - skill{s=MHCurrentRushDash1Easy} @self
+
+MHCurrentRushDash1Easy:
+  Skills:
+    # Reduced dash speed (2.0 -> 1.4)
+    - lunge{velocity=1.4;velocityY=0.15} @target
+    - sound{s=item.trident.riptide_2;v=1.5;p=1.2} @self
+    - sound{s=entity.hostile.splash;v=1.5;p=1.1} @self
+    - particleline{p=falling_water;amount=20;fromSelf=true} @target
+    - particleline{p=dust;color=#00BFFF;amount=25;fromSelf=true} @target
+    - delay 15
+    - skill{s=MHCurrentRushDash2Easy} @self
+
+MHCurrentRushDash2Easy:
+  Skills:
+    # Reduced dash speed (2.3 -> 1.6)
+    - lunge{velocity=1.6;velocityY=0.15} @target
+    - sound{s=item.trident.riptide_2;v=1.7;p=1.0} @self
+    - sound{s=entity.player.swim;v=1.6;p=1.0} @self
+    - particleline{p=splash;amount=25;fromSelf=true} @target
+    - particleline{p=dust;color=#3FDFFF;amount=25;fromSelf=true} @target
+    - delay 15
+    - skill{s=MHCurrentRushDash3Easy} @self
+
+MHCurrentRushDash3Easy:
+  Skills:
+    # Reduced finisher dash speed (2.8 -> 1.8)
+    - lunge{velocity=1.8;velocityY=0.2} @target
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.9} @self
+    - sound{s=entity.hostile.splash;v=2.0;p=0.8} @self
+    - sound{s=entity.player.attack.strong;v=1.6;p=0.8} @self
+    - particleline{p=falling_water;amount=30;fromSelf=true} @target
+    - particleline{p=dust;color=#00FFFF;amount=35;fromSelf=true} @target
+    - particle{p=splash;amount=80;hS=1.2;vS=0.6} @self
+    # Reduced damage (16 -> 8) & knockback
+    - damage{amount=8} @PlayersInRadius{r=3}
+    - throw{velocity=0.8;verticalVelocity=0.2} @PlayersInRadius{r=3}
+
+# arial dash slam
+WaterSpoutSlam:
+  Conditions:
+    - targetwithin 25
+  Skills:
+    - message{m="<caster.name><&co> &bYou cannot Run from me !"} @PlayersInRadius{r=40} 0.35
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.8} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.6} @self
+    # particles 
+    - particle{p=splash;amount=100;hS=1.0;vS=2.0} @self
+    - particle{p=dust;color=#00BFFF;amount=50;hS=0.8;vS=2.5} @self
+    - particle{p=block_marker{type=WATER};amount=20;hS=0.8;vS=1.5} @self
+
+    # upwards
+    - velocity{x=0;y=1.8;z=0;mode=ADD} @self
+    - skill{s=WaterSpoutRiseTrail} @self ~onTimer{repeat=6;repeatInterval=2}
+    - delay 12
+    
+    # slam down
+    - lunge{velocity=2.0;velocityY=0.15} @target
+    - sound{s=entity.witch.throw;v=1.5;p=0.5} @self
+    - delay 6
+    - skill{s=WaterSpoutImpact} @self
+
+
+WaterSpoutRiseTrail:
+  Skills:
+    - particle{p=dust;color=#00BFFF;amount=25;hS=0.5;vS=1.2} @self{offsetY=-1.0}
+    - particle{p=dust;color=#0d3178;amount=20;hS=0.5;vS=1.2} @self{offsetY=-1.0}
+    - particle{p=falling_water;amount=15;hS=0.4;vS=0.8} @self{offsetY=-0.5}
+
+WaterSpoutImpact:
+  Skills:
+    # Impact 
+    - sound{s=entity.hostile.splash;v=2.0;p=0.6} @self
+    - sound{s=entity.generic.explode;v=1.0;p=1.2} @self
+    - sound{s=block.conduit.attack.target;v=1.8;p=0.8} @self
+    - particle{p=splash;amount=120;hS=2.5;vS=0.5} @self
+    - particle{p=dust;color=#00BFFF;amount=60;hS=2.0;vS=0.5} @self
+    - particle{p=dust;color=#0d3178;amount=40;hS=2.0;vS=0.5} @self
+    - particle{p=block_marker{type=WATER};amount=20;hS=1.5;vS=0.5} @self
+    # damage
+    - damage{amount=14;ignoreArmor=false} @PlayersInRadius{r=5}
+    - throw{velocity=1.5;verticalVelocity=0.5} @PlayersInRadius{r=5}
+# hard version
+WaterSpoutSlamHard:
+  Conditions:
+    - targetwithin 25
+  Skills:
+    # Dialogue & Audio Telegraph
+    - message{m="<caster.name><&co> &b&lYOU CANNOT RUN FROM THE OCEAN'S WRATH!"} @PlayersInRadius{r=40} 0.35 
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.6} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.4} @self
+    
+    # Dense Burst Particles
+    - particle{p=splash;amount=150;hS=1.5;vS=2.5} @self
+    - particle{p=dust;color=#00BFFF;amount=80;hS=1.0;vS=3.0} @self
+    - particle{p=block_marker{type=WATER};amount=35;hS=1.0;vS=2.0} @self
+
+    # Massive Vertical Launch
+    - velocity{x=0;y=2.4;z=0;mode=ADD} @self
+    - skill{s=WaterSpoutRiseTrailHard} @self ~onTimer{repeat=6;repeatInterval=2}
+    - delay 12
+    
+    # Fast Downward Lunge
+    - lunge{velocity=4.2;velocityY=-0.5} @target
+    - sound{s=entity.witch.throw;v=2.0;p=0.4} @self
+    - sound{s=item.trident.riptide_2;v=2.0;p=0.8} @self
+    - delay 4
+    - skill{s=WaterSpoutImpactHard} @self
+
+
+WaterSpoutRiseTrailHard:
+  Skills:
+    - particle{p=dust;color=#00BFFF;amount=35;hS=0.6;vS=1.5} @self{offsetY=-1.0}
+    - particle{p=dust;color=#0d3178;amount=30;hS=0.6;vS=1.5} @self{offsetY=-1.0}
+    - particle{p=falling_water;amount=25;hS=0.5;vS=1.0} @self{offsetY=-0.5}
+
+WaterSpoutImpactHard:
+  Skills:
+    # Explosive Impact SFX
+    - sound{s=entity.hostile.splash;v=2.0;p=0.4} @self
+    - sound{s=entity.generic.explode;v=1.5;p=0.8} @self
+    - sound{s=block.conduit.attack.target;v=2.0;p=0.6} @self
+    - sound{s=block.anvil.land;v=1.0;p=0.5} @self
+    
+    # Shockwave Burst Particles
+    - particle{p=splash;amount=250;hS=3.5;vS=0.8} @self
+    - particle{p=dust;color=#00BFFF;amount=100;hS=3.0;vS=0.8} @self
+    - particle{p=dust;color=#0d3178;amount=80;hS=3.0;vS=0.8} @self
+    - particle{p=block_marker{type=WATER};amount=40;hS=2.5;vS=0.8} @self
+    
+    # Devastating Ground Impact & CC
+    - damage{amount=38;ignoreArmor=false} @PlayersInRadius{r=8}
+    - potion{type=SLOW;duration=100;level=5} @PlayersInRadius{r=8}
+    - potion{type=CONFUSION;duration=140;level=1} @PlayersInRadius{r=8}
+    - throw{velocity=3.5;verticalVelocity=1.5} @PlayersInRadius{r=8}
+### Easy Water Spout Slam 
+WaterSpoutSlamEasy:
+  Conditions:
+    - targetwithin 25
+  Skills:
+    - message{m="<caster.name><&co> &bYou cannot Run from me !"} @PlayersInRadius{r=40} 0.35
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.8} @self
+    - sound{s=entity.player.splash;v=2.0;p=0.6} @self
+    # particles 
+    - particle{p=splash;amount=100;hS=1.0;vS=2.0} @self
+    - particle{p=dust;color=#00BFFF;amount=50;hS=0.8;vS=2.5} @self
+    - particle{p=block_marker{type=WATER};amount=20;hS=0.8;vS=1.5} @self
+
+    # upwards launch (Reduced from y=1.8 to y=1.1)
+    - velocity{x=0;y=1.1;z=0;mode=ADD} @self
+    - skill{s=WaterSpoutRiseTrailEasy} @self ~onTimer{repeat=6;repeatInterval=2}
+    - delay 12
+    
+    # slam down (Reduced lunge velocity from 2.0 to 1.3)
+    - lunge{velocity=1.3;velocityY=0.15} @target
+    - sound{s=entity.witch.throw;v=1.5;p=0.5} @self
+    - delay 6
+    - skill{s=WaterSpoutImpactEasy} @self
+
+WaterSpoutRiseTrailEasy:
+  Skills:
+    - particle{p=dust;color=#00BFFF;amount=25;hS=0.5;vS=1.2} @self{offsetY=-1.0}
+    - particle{p=dust;color=#0d3178;amount=20;hS=0.5;vS=1.2} @self{offsetY=-1.0}
+    - particle{p=falling_water;amount=15;hS=0.4;vS=0.8} @self{offsetY=-0.5}
+
+WaterSpoutImpactEasy:
+  Skills:
+    # Impact sounds & particles
+    - sound{s=entity.hostile.splash;v=2.0;p=0.6} @self
+    - sound{s=entity.generic.explode;v=1.0;p=1.2} @self
+    - sound{s=block.conduit.attack.target;v=1.8;p=0.8} @self
+    - particle{p=splash;amount=120;hS=2.5;vS=0.5} @self
+    - particle{p=dust;color=#00BFFF;amount=60;hS=2.0;vS=0.5} @self
+    - particle{p=dust;color=#0d3178;amount=40;hS=2.0;vS=0.5} @self
+    - particle{p=block_marker{type=WATER};amount=20;hS=1.5;vS=0.5} @self
+    # Scaled damage (14 -> 7) & knockback
+    - damage{amount=7;ignoreArmor=false} @PlayersInRadius{r=5}
+    - throw{velocity=0.7;verticalVelocity=0.25} @PlayersInRadius{r=5}
+
+#=================================
+# Boss Brain AI
+#=================================
+
+######################################Medium BRAIN ################################################################
+
+# Phase 1 Brain
+MingHuaBrainMedium_Phase1:
+  Skills:
+    # - message{m="&e[Brain] phase 1"} @PlayersInRadius{r=40}  #debuuging messages dont remove them 
+    - skill{s=MingHuaRangeBrain} @self ?stance{s=Phase1}
+
+# Phase 2 Brain (Faster 60-tick pacing)
+MingHuaBrainMedium_Phase2:
+  Skills:
+    # - message{m="&6[Brain] Phase 2"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaRangeBrain} @self ?stance{s=Phase2}
+
+
+# Health Check 
+MingHuaMediumUpdatePhase:
+  Skills:
+    - skill{s=MingHuaPhase2Transition} @self ?health{h=<100} ?stance{s=Phase1}
+
+# Phase 2 Transition Skill
+MingHuaPhase2Transition:
+  Skills:
+    # 1. Update stance immediately so this transition only fires ONCE
+    - setstance{stance=Phase2} @self
+    - stun{duration=60} @self
+    
+    # 3. Dialogue & Audio/Visual Effects
+    - message{m="<caster.name><&co> &bYou have incurred my wrath !"} @PlayersInRadius{r=40}
+    - sound{s=entity.wither.spawn;v=1.5;p=1.2} @self
+    - sound{s=item.trident.riptide_3;v=2.0;p=0.5} @self
+    - particle{p=explosion_emitter;amount=3;hS=1.0;vS=1.0} @self
+    - particle{p=splash;amount=250;hS=3.0;vS=2.0} @self
+    - particle{p=dust;color=#00BFFF;amount=150;hS=2.0;vS=2.0} @self
+    
+    # 4. Knockback surrounding players during burst
+    - velocity{x=0;y=0.8;z=2.0;mode=ADD;relative=true} @PlayersInRadius{r=8}
+    - consume{d=12;h=12} @PlayersInRadius{r=10} ?health{h=<68}
+    - particle{p=heart;amount=15;hS=1.0;vS=1.5} @self ?health{h=<600}
+
+    # 6. Permanent Phase 2 Buffs
+    - potion{type=SPEED;duration=99999;amplifier=1;hasParticles=false} @self
+    - potion{type=INCREASE_DAMAGE;duration=99999;amplifier=1;hasParticles=false} @self
+    - potion{type=DAMAGE_RESISTANCE;duration=99999;amplifier=0;hasParticles=false} @self
+
+#############################################range checker########################################## 
+#close range decider 
+MingHuaRangeBrain:
+  Skills:
+
+    # Close
+    - skill{s=MingHuaCloseRange} @self ?targetwithin{d=7}
+
+    # Everything else
+    - skill{s=MingHuaFarCheck} @self ?targetnotwithin{d=7}
+# mid range and long range decider 
+MingHuaFarCheck:
+  Skills:
+
+    # Medium
+    - skill{s=MingHuaMediumRange} @self ?targetwithin{d=15}
+
+    # Far
+    - skill{s=MingHuaFarRange} @self ?targetnotwithin{d=15}
+#range messages 
+MingHuaCloseRange:
+  Skills:
+    # - message{m="&e[Brain] Close Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaCloseStanceBrain} @self
+MingHuaMediumRange:
+  Skills:
+    # - message{m="&6[Brain] Medium Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaMediumStanceBrain} @self
+MingHuaFarRange:
+  Skills:
+    # - message{m="&9[Brain] Far Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaFarStanceBrain} @self
+########################################################### medium stance brain weights#############################################
+MingHuaCloseStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaAggressive 10,MingHuaBurst 4,MingHuaMobile 6} @self
+MingHuaMediumStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaMobile 7,MingHuaControl 8,MingHuaAggressive 5} @self
+MingHuaFarStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaChase 10,MingHuaControl 5} @self
+############################################################stances move selector#############################################
+MingHuaAggressive:
+  Skills:
+    # - message{m="&c[Stance] Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaAggressiveSingleBrain 10,MingHuaAggressiveDoubleBrain 6,MingHuaAggressiveComboBrain 3} @self
+
+MingHuaMobile:
+  Skills:
+    # - message{m="&b[Stance] Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaMobileSingleBrain 10,MingHuaMobileDoubleBrain 6,MingHuaMobileComboBrain 3} @self
+MingHuaChase:
+  Skills:
+    # - message{m="&3[Stance] Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaChaseSingleBrain 10,MingHuaChaseDoubleBrain 6,MingHuaChaseComboBrain 3} @self
+MingHuaControl:
+  Skills:
+    # - message{m="&3[Stance] Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaControlSingleBrain 10,MingHuaControlDoubleBrain 6,MingHuaControlComboBrain 3} @self
+MingHuaBurst:
+  Skills:
+    # - message{m="&3[Stance] Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaBurstSingleBrain 10,MingHuaBurstDoubleBrain 6,MingHuaBurstComboBrain 3} @self
+###########################################################Agressive Attack Types##################################
+MingHuaAggressiveSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 8,MingHuaIceScythe 7,MHWaterThrowBarrage 5,MingHuaTsunamiSlam 3,WaterAuraRelease 3} @self
+MingHuaAggressiveDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 8,MingHuaIceScythe 7,MHWaterThrow 5,MingHuaIcicleVolley 5} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 8,MingHuaIceScythe 7,MingHuaTsunamiSlam 4,MHWaterThrowBarrage 3} @self
+MingHuaAggressiveComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHbarrageholdvolleyscythecombo 5,MHsycthetusnamicombo 7,MHwatericebarragecombo 4} @self
+###########################################################Mobile Attack Types########################################
+MingHuaMobileSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 8,MingHuaCurrentRush 8,WaterSpoutSlam 5} @self
+MingHuaMobileDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 8,MingHuaCurrentRush 8,WaterSpoutSlam 5} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 5,MHWaterThrow 5,MingHuaIceScythe 4,MingHuaIcicleVolley 5} @self
+MingHuaMobileComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcombo 6,MHslamtentaclesythecombo 3,MHleapbarragecombo 5} @self
+###########################################################Control Attack Types########################################
+MingHuaControlSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 5,WaterBubblePrison 8,IceTrapSkill 6,WaterAuraRelease 5,MingHuaGlacialSurge 3} @self
+MingHuaControlDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 8,WaterBubblePrison 7,IceTrapSkill 6} @self
+    - delay 30
+    - randomskill{s=WaterAuraRelease 7,MingHuaGlacialSurge 5,MHWaterThrow 4,MingHuaIcicleVolley 4,MHWaterSlash 3} @self
+MingHuaControlComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsurgevolleysycthecombo 6,MHtrapslashbarragecombo 5,MHprisonvolleywhirltornadocombo 3} @self
+###########################################################Chase Attack Types########################################
+MingHuaChaseSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 6,MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 6} @self
+MingHuaChaseDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Double Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 6,MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 6} @self
+    - delay 20
+    - randomskill{s=MingHuaWaterTentacle 6,MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 6} @self
+MingHuaChaseComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcombo 6,MHslamtentaclesythecombo 3,MHleapbarragecombo 5} @self
+###########################################################Burst Attack Types########################################
+MingHuaBurstSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=Whirlpool 7,DripstoneRingAttack 6,MingHuaOctopusCascade 5,WaterTornadoAttack 4,MingHuaTsunamiSlam 4} @self
+MingHuaBurstDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=Whirlpool 7,WaterTornadoAttack 6} @self
+    - delay 40
+    - randomskill{s=MingHuaOctopusCascade 5,DripstoneRingAttack 5,MingHuaTsunamiSlam 5} @self
+MingHuaBurstComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsyctheslamcascadecombo 5,MHbarrageslashauratornadocombo 5,MHcurrentsurgeleapdripstonecombo 4} @self
+#######################################################Combos###################################################################
+###################################################chase/mobilitytypecombos##########################################################
+#### @ combo no 1.
+MHslamcurrentcombo: 
+   Skills:
+    - skill{s=WaterSpoutSlam} @self
+    - delay 33
+    - skill{s=MingHuaCurrentRush} @self
+### @ combo no 2.
+MHslamtentaclesythecombo: 
+   Skills:
+    - skill{s=WaterSpoutSlam} @self
+    - delay 40
+    - skill{s=MingHuaIceScythe} @self
+    
+### @ combo no 3.
+MHleapbarragecombo: 
+  Skills:
+    - skill{s=MingHuaHydroLeap} @self
+    - delay 15
+    - skill{s=MHWaterThrowBarrage} @self
+#####################################################aggressivetypecombos##################################################
+MHsycthetusnamicombo:
+     Skills:
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 20
+     - skill{s=MingHuaIceScythe} @self
+     - delay 12
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 12
+     - skill{s=MingHuaTsunamiSlam} @self
+MHbarrageholdvolleyscythecombo:
+     Skills:
+     - skill{s=MHWaterThrowBarrage} @self
+     - delay 36
+     - skill{s=MHWaterHold} @self
+     - delay 15
+     - skill{s=MingHuaIcicleVolley} @self
+     - delay 45
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 15
+     - skill{s=MingHuaIceScythe} @self
+MHwatericebarragecombo:
+     Skills:
+     - skill{s=MHWaterSlash} @self
+     - delay 12
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MingHuaIceScythe} @self
+     - delay 12 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterThrowBarrage} @self 
+############################################################controltypecombos##############################################
+MHsurgevolleysycthecombo:
+     Skills:
+     - skill{s=MingHuaGlacialSurge} @self
+     - delay 25
+     - skill{s=MingHuaIcicleVolley} @self
+     - delay 35
+     - skill{s=MingHuaIceScythe} @self
+MHtrapslashbarragecombo: 
+     Skills:
+     - skill{s=IceTrapSkill} @self
+     - delay 12
+     - skill{s=MHWaterThrowBarrage} @self
+     - delay 40 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterSlash} @self
+MHprisonvolleywhirltornadocombo:
+     Skills:
+     - skill{s=WaterBubblePrison} @self
+     - delay 12
+     - skill{s=MingHuaIcicleVolley} @self
+     - delay 35
+     - skill{s=Whirlpool} @self
+     - delay 35
+     - skill{s=WaterTornadoAttack} @self
+###########################################################Bursttypecombos####################################################
+MHsyctheslamcascadecombo:
+     Skills:
+     - skill{s=MingHuaIceScythe} @self
+     - delay 15
+     - skill{s=WaterSpoutSlam} @self
+     - delay 35
+     - skill{s=MingHuaOctopusCascade} @self
+MHbarrageslashauratornadocombo:
+     Skills:
+     - skill{s=MHWaterThrowBarrage} @self
+     - delay 36
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 10
+     - skill{s=MHWaterSlash} @self
+     - delay 12
+     - skill{s=WaterAuraRelease} @self
+     - delay 20
+     - skill{s=WaterTornadoAttack} @self
+MHcurrentsurgeleapdripstonecombo:
+     Skills:
+     - skill{s=MingHuaCurrentRush} @self
+     - delay 40
+     - skill{s=MingHuaGlacialSurge} @self
+     - delay 25
+     - skill{s=MHWaterSlash} @self
+     - delay 10
+     - skill{s=DripstoneRingAttack} @self
+######################################Hard BRAIN ################################################################
+
+# Phase 1 Brain (Slower 100-tick pacing)
+MingHuaBrainHard_Phase1:
+  Skills:
+    # - message{m="&e[Brain] phase 1"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardRangeBrain} @self ?stance{s=Phase1}
+
+# Phase 2 Brain (Faster 60-tick pacing)
+MingHuaBrainHard_Phase2:
+  Skills:
+    # - message{m="&6[Brain] Phase 2"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardRangeBrain} @self ?stance{s=Phase2}
+
+MingHuaHardUpdatePhase:
+  Skills:
+    - skill{s=MingHuaPhase2Transition} @self ?health{h=<200} ?stance{s=Phase1}
+#############################################Hard range checker########################################## 
+#close range decider 
+MingHuaHardRangeBrain:
+  Skills:
+
+    # Close
+    - skill{s=MingHuaHardCloseRange} @self ?targetwithin{d=7}
+
+    # Everything else
+    - skill{s=MingHuaHardFarCheck} @self ?targetnotwithin{d=7}
+# mid range and long range decider 
+MingHuaHardFarCheck:
+  Skills:
+
+    # Medium
+    - skill{s=MingHuaHardMediumRange} @self ?targetwithin{d=15}
+
+    # Far
+    - skill{s=MingHuaHardFarRange} @self ?targetnotwithin{d=15}
+#range messages 
+MingHuaHardCloseRange:
+  Skills:
+    # - message{m="&e[Brain] Close Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardCloseStanceBrain} @self
+MingHuaHardMediumRange:
+  Skills:
+    # - message{m="&6[Brain] Medium Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardMediumStanceBrain} @self
+MingHuaHardFarRange:
+  Skills:
+    # - message{m="&9[Brain] Far Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaHardFarStanceBrain} @self
+########################################################### Hard stance brain weights#############################################
+MingHuaHardCloseStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaHardAggressive 10,MingHuaHardBurst 4,MingHuaHardMobile 6} @self
+MingHuaHardMediumStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaHardMobile 7,MingHuaHardControl 8,MingHuaHardAggressive 5} @self
+MingHuaHardFarStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaHardChase 10,MingHuaHardControl 5} @self
+############################################################Hard stances move selector#############################################
+MingHuaHardAggressive:
+  Skills:
+    # - message{m="&c[Stance] Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaAggressivehardSingleBrain 4,MingHuaAggressivehardDoubleBrain 8,MingHuaAggressivehardComboBrain 6} @self
+
+MingHuaHardMobile:
+  Skills:
+    # - message{m="&b[Stance] Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaMobilehardSingleBrain 4,MingHuaMobilehardDoubleBrain 8,MingHuaMobilehardComboBrain 6} @self
+MingHuaHardChase:
+  Skills:
+    # - message{m="&3[Stance] Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaChasehardSingleBrain 4,MingHuaChasehardDoubleBrain 8,MingHuaChasehardComboBrain 6} @self
+MingHuaHardControl:
+  Skills:
+    # - message{m="&3[Stance] Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaControlhardSingleBrain 4,MingHuaControlhardDoubleBrain 8,MingHuaControlhardComboBrain 6} @self
+MingHuaHardBurst:
+  Skills:
+    # - message{m="&3[Stance] Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaBursthardSingleBrain 4,MingHuaBursthardDoubleBrain 8,MingHuaBursthardComboBrain 6} @self
+
+###########################################################Hard Agressive Attack Types##################################
+MingHuaAggressivehardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashHard 6,MingHuaIceScythe 3,MingHuaIceScytheHard 6,MHWaterThrowBarrage 5,MHWaterThrowBarrageHard 6,MingHuaTsunamiSlam 3,WaterAuraRelease 3,MingHuaTsunamiSlamHard 5,WaterAuraReleaseHard 5} @self
+MingHuaAggressivehardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashHard 6,MingHuaIceScythe 3,MHWaterThrow 3,MHWaterThrowBarrageHard 6,MingHuaIcicleVolley 3,MingHuaIcicleVolleyHard 6} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 3,MingHuaIceScythe 3,MHWaterSlashHard 5,MingHuaTsunamiSlam 3,MingHuaIceScytheHard 5,MHWaterThrowBarrage 3} @self
+MingHuaAggressivehardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHbarrageholdvolleyscythecomboHard 5,MHsycthetusnamicomboHard 7,MHwatericebarragecomboHard 4} @self
+###########################################################Hard Mobile Attack Types########################################
+MingHuaMobilehardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+MingHuaMobilehardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashHard 6,MHWaterThrow 3,MingHuaIceScythe 3,MingHuaIcicleVolley 3,MingHuaIcicleVolleyHard 5} @self
+MingHuaMobilehardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcomboHard 6,MHslamtentaclesythecomboHard 3,MHleapbarragecomboHard 5} @self
+###########################################################Hard Control Attack Types########################################
+MingHuaControlhardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 3,MHWaterHoldHard 5,WaterBubblePrison 3,IceTrapSkill 3,WaterAuraRelease 3,MingHuaGlacialSurge 3,WaterBubblePrisonHard 6,IceTrapSkillHard 6,WaterAuraReleaseHard 6,MingHuaGlacialSurgeHard 3} @self
+MingHuaControlhardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 3,WaterBubblePrison 3,IceTrapSkill 3,MHWaterHoldHard 6,WaterBubblePrisonHard 6,IceTrapSkillHard 6} @self
+    - delay 30
+    - randomskill{s=WaterAuraRelease 3,MingHuaGlacialSurge 3,MHWaterThrow 4,MingHuaIcicleVolley 4,MHWaterSlash 4,MHWaterSlashHard 6,MingHuaIcicleVolleyHard 5} @self
+MingHuaControlhardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsurgevolleysycthecomboHard 6,MHtrapslashbarragecomboHard 5,MHprisonvolleywhirltornadocomboHard 3} @self
+###########################################################Hard Chase Attack Types########################################
+MingHuaChasehardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+MingHuaChasehardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Double Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+    - delay 20
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushHard 6,WaterSpoutSlamHard 6} @self
+MingHuaChasehardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcomboHard 6,MHslamtentaclesythecomboHard 3,MHleapbarragecomboHard 5} @self
+###########################################################Hard Burst Attack Types########################################
+MingHuaBursthardSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=Whirlpool 3,DripstoneRingAttack 3,MingHuaOctopusCascade 4,WaterTornadoAttack 4,MingHuaTsunamiSlam 4,WhirlpoolHard 6,DripstoneRingAttackHard 6,MingHuaOctopusCascadeHard 5,WaterTornadoAttackHard 5,MingHuaTsunamiSlamHard 5} @self
+MingHuaBursthardDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=WhirlpoolHard 7,WaterTornadoAttackHard 6} @self
+    - delay 40
+    - randomskill{s=MingHuaOctopusCascadeHard 5,DripstoneRingAttackHard 5,MingHuaTsunamiSlamHard 5} @self
+MingHuaBursthardComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsyctheslamcascadecomboHard 5,MHbarrageslashauratornadocomboHard 5,MHcurrentsurgeleapdripstonecomboHard 4} @self
+######################################################## Hard combos #########################################################################
+###################################################Hard chase/mobilitytypecombos##########################################################
+#### @ combo no 1.
+MHslamcurrentcomboHard: 
+   Skills:
+    - skill{s=WaterSpoutSlamHard} @self
+    - delay 32
+    - skill{s=MingHuaCurrentRushHard} @self
+### @ combo no 2.
+MHslamtentaclesythecomboHard: 
+   Skills:
+    - skill{s=WaterSpoutSlamHard} @self
+    - delay 32
+    - skill{s=MingHuaIceScytheHard} @self
+    
+### @ combo no 3.
+MHleapbarragecomboHard: 
+  Skills:
+    - skill{s=MingHuaHydroLeap} @self
+    - delay 15
+    - skill{s=MHWaterThrowBarrageHard} @self
+#####################################################aggressivetypecombos##################################################
+MHsycthetusnamicomboHard:
+     Skills:
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 20
+     - skill{s=MingHuaIceScytheHard} @self
+     - delay 12
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 12
+     - skill{s=MingHuaTsunamiSlamHard} @self
+MHbarrageholdvolleyscythecomboHard:
+     Skills:
+     - skill{s=MHWaterThrowBarrageHard} @self
+     - delay 36
+     - skill{s=MHWaterHoldHard} @self
+     - delay 15
+     - skill{s=MingHuaIcicleVolleyHard} @self
+     - delay 45
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 15
+     - skill{s=MingHuaIceScytheHard} @self
+MHwatericebarragecomboHard:
+     Skills:
+     - skill{s=MHWaterSlashHard} @self
+     - delay 12
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MingHuaIceScytheHard} @self
+     - delay 12 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterThrowBarrageHard} @self 
+############################################################controltypecombos##############################################
+MHsurgevolleysycthecomboHard:
+     Skills:
+     - skill{s=MingHuaGlacialSurgeHard} @self
+     - delay 25
+     - skill{s=MingHuaIcicleVolleyHard} @self
+     - delay 35
+     - skill{s=MingHuaIceScytheHard} @self
+MHtrapslashbarragecomboHard: 
+     Skills:
+     - skill{s=IceTrapSkillHard} @self
+     - delay 12
+     - skill{s=MHWaterThrowBarrageHard} @self
+     - delay 40
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterSlashHard} @self
+MHprisonvolleywhirltornadocomboHard:
+     Skills:
+     - skill{s=WaterBubblePrisonHard} @self
+     - delay 12
+     - skill{s=MingHuaIcicleVolleyHard} @self
+     - delay 35
+     - skill{s=WhirlpoolHard} @self
+     - delay 35
+     - skill{s=WaterTornadoAttackHard} @self
+###########################################################Bursttypecombos####################################################
+MHsyctheslamcascadecomboHard:
+     Skills:
+     - skill{s=MingHuaIceScytheHard} @self
+     - delay 15
+     - skill{s=WaterSpoutSlamHard} @self
+     - delay 36
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 10
+     - skill{s=MingHuaOctopusCascadeHard} @self
+MHbarrageslashauratornadocomboHard:
+     Skills:
+     - skill{s=MHWaterThrowBarrageHard} @self
+     - delay 36
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 10
+     - skill{s=MHWaterSlashHard} @self
+     - delay 12
+     - skill{s=WaterAuraReleaseHard} @self
+     - delay 20
+     - skill{s=WaterTornadoAttackHard} @self
+MHcurrentsurgeleapdripstonecomboHard:
+     Skills:
+     - skill{s=MingHuaCurrentRushHard} @self
+     - delay 40
+     - skill{s=MingHuaGlacialSurgeHard} @self
+     - delay 25
+     - skill{s=MHWaterSlashHard} @self
+     - delay 10
+     - skill{s=DripstoneRingAttackHard} @self
+######################################Easy BRAIN ################################################################
+
+# Phase 1 Brain (Slower 100-tick pacing)
+MingHuaBrainEasy_Phase1:
+  Skills:
+    # - message{m="&e[Brain] phase 1"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyRangeBrain} @self ?stance{s=Phase1}
+
+# Phase 2 Brain (Faster 60-tick pacing)
+MingHuaBrainEasy_Phase2:
+  Skills:
+    # - message{m="&6[Brain] Phase 2"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyRangeBrain} @self ?stance{s=Phase2}
+
+
+# Health Check (<40% HP triggers Phase 2)
+MingHuaEasyUpdatePhase:
+  Skills:
+    - skill{s=MingHuaPhase2Transition} @self ?health{h=<40} ?stance{s=Phase1}
+
+#############################################Easy range checker########################################## 
+#close range decider 
+MingHuaEasyRangeBrain:
+  Skills:
+
+    # Close
+    - skill{s=MingHuaEasyCloseRange} @self ?targetwithin{d=7}
+
+    # Everything else
+    - skill{s=MingHuaEasyFarCheck} @self ?targetnotwithin{d=7}
+# mid range and long range decider 
+MingHuaEasyFarCheck:
+  Skills:
+
+    # Medium
+    - skill{s=MingHuaEasyMediumRange} @self ?targetwithin{d=15}
+
+    # Far
+    - skill{s=MingHuaEasyFarRange} @self ?targetnotwithin{d=15}
+#range messages 
+MingHuaEasyCloseRange:
+  Skills:
+    # - message{m="&e[Brain] Close Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyCloseStanceBrain} @self
+MingHuaEasyMediumRange:
+  Skills:
+    # - message{m="&6[Brain] Medium Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyMediumStanceBrain} @self
+MingHuaEasyFarRange:
+  Skills:
+    # - message{m="&9[Brain] Far Range"} @PlayersInRadius{r=40}
+    - skill{s=MingHuaEasyFarStanceBrain} @self
+########################################################### Easy stance brain weights#############################################
+MingHuaEasyCloseStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaEasyAggressive 10,MingHuaEasyBurst 4,MingHuaEasyMobile 6} @self
+MingHuaEasyMediumStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaEasyMobile 7,MingHuaEasyControl 8,MingHuaEasyAggressive 5} @self
+MingHuaEasyFarStanceBrain:
+  Skills:
+   - randomskill{s=MingHuaEasyChase 10,MingHuaEasyControl 5} @self
+############################################################stances move selector#############################################
+MingHuaEasyAggressive:
+  Skills:
+    # - message{m="&c[Stance] Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyAggressiveSingleBrain 10,MingHuaEasyAggressiveDoubleBrain 6,MingHuaEasyAggressiveComboBrain 2} @self
+
+MingHuaEasyMobile:
+  Skills:
+    # - message{m="&b[Stance] Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyMobileSingleBrain 10,MingHuaEasyMobileDoubleBrain 6,MingHuaEasyMobileComboBrain 2} @self
+MingHuaEasyChase:
+  Skills:
+    # - message{m="&3[Stance] Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyChaseSingleBrain 10,MingHuaEasyChaseDoubleBrain 6,MingHuaEasyChaseComboBrain 2} @self
+MingHuaEasyControl:
+  Skills:
+    # - message{m="&3[Stance] Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyControlSingleBrain 10,MingHuaEasyControlDoubleBrain 6,MingHuaEasyControlComboBrain 2} @self
+MingHuaEasyBurst:
+  Skills:
+    # - message{m="&3[Stance] Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaEasyBurstSingleBrain 10,MingHuaEasyBurstDoubleBrain 6,MingHuaEasyBurstComboBrain 2} @self
+###########################################################Easy Agressive Attack Types##################################
+MingHuaEasyAggressiveSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashEasy 6,MingHuaIceScythe 3,MingHuaIceScytheEasy 6,MHWaterThrowBarrage 5,MHWaterThrowBarrageEasy 6,MingHuaTsunamiSlam 3,WaterAuraRelease 3,MingHuaTsunamiSlamEasy 5,WaterAuraReleaseEasy 5} @self
+MingHuaEasyAggressiveDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashEasy 6,MingHuaIceScythe 3,MHWaterThrow 3,MHWaterThrowBarrageEasy 6,MingHuaIcicleVolley 3,MingHuaIcicleVolleyEasy 6} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashEasy 5,MingHuaTsunamiSlam 3,MingHuaIceScytheEasy 5,MHWaterThrowBarrage 3} @self
+MingHuaEasyAggressiveComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Aggressive"} @PlayersInRadius{r=40}
+    - randomskill{s=MHbarrageholdvolleyscythecomboEasy 5,MHsycthetusnamicomboEasy 7,MHwatericebarragecomboEasy 4} @self
+###########################################################Easy Mobile Attack Types########################################
+MingHuaEasyMobileSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+MingHuaEasyMobileDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaHydroLeap 3,MingHuaCurrentRush 3,WaterSpoutSlam 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+    - delay 20
+    - randomskill{s=MHWaterSlash 3,MHWaterSlashEasy 6,MHWaterThrow 3,MingHuaIceScythe 3,MingHuaIcicleVolley 3,MingHuaIcicleVolleyEasy 5} @self
+MingHuaEasyMobileComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Mobile"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcomboEasy 6,MHslamtentaclesythecomboEasy 3,MHleapbarragecomboEasy 5} @self
+###########################################################Easy Control Attack Types########################################
+MingHuaEasyControlSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 3,MHWaterHoldEasy 5,WaterBubblePrison 3,IceTrapSkill 3,WaterAuraRelease 3,MingHuaGlacialSurge 3,WaterBubblePrisonEasy 6,IceTrapSkillEasy 6,WaterAuraReleaseEasy 6,MingHuaGlacialSurgeEasy 3} @self
+MingHuaEasyControlDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHWaterHold 3,WaterBubblePrison 3,IceTrapSkill 3,MHWaterHoldEasy 6,WaterBubblePrisonEasy 6,IceTrapSkillEasy 6} @self
+    - delay 30
+    - randomskill{s=WaterAuraRelease 3,MingHuaGlacialSurge 3,MHWaterThrow 4,MingHuaIcicleVolley 4,MHWaterSlash 4,MHWaterSlashEasy 6,MingHuaIcicleVolleyEasy 5} @self
+MingHuaEasyControlComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Control"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsurgevolleysycthecomboEasy 6,MHtrapslashbarragecomboEasy 5,MHprisonvolleywhirltornadocomboEasy 3} @self
+###########################################################Easy Chase Attack Types########################################
+MingHuaEasyChaseSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Single Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+MingHuaEasyChaseDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Using Double Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+    - delay 20
+    - randomskill{s=MingHuaWaterTentacle 3,MingHuaHydroLeap 3,MingHuaCurrentRushEasy 6,WaterSpoutSlamEasy 6} @self
+MingHuaEasyChaseComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Chase"} @PlayersInRadius{r=40}
+    - randomskill{s=MHslamcurrentcomboEasy 6,MHslamtentaclesythecomboEasy 3,MHleapbarragecomboEasy 5} @self
+###########################################################Easy Burst Attack Types########################################
+MingHuaEasyBurstSingleBrain:
+  Skills:
+    # - message{m="&3[Move] Single Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=Whirlpool 3,DripstoneRingAttack 3,MingHuaOctopusCascade 4,WaterTornadoAttack 4,MingHuaTsunamiSlam 4,WhirlpoolEasy 6,DripstoneRingAttackEasy 6,MingHuaOctopusCascadeEasy 5,WaterTornadoAttackEasy 5,MingHuaTsunamiSlamEasy 5} @self
+MingHuaEasyBurstDoubleBrain:
+  Skills:
+    # - message{m="&3[Move] Double Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=WhirlpoolEasy 7,WaterTornadoAttackEasy 6} @self
+    - delay 40
+    - randomskill{s=MingHuaOctopusCascadeEasy 5,DripstoneRingAttackEasy 5,MingHuaTsunamiSlamEasy 5} @self
+MingHuaEasyBurstComboBrain:
+  Skills:
+    # - message{m="&3[Move] Combo Burst"} @PlayersInRadius{r=40}
+    - randomskill{s=MHsyctheslamcascadecomboEasy 5,MHbarrageslashauratornadocomboEasy 5,MHcurrentsurgeleapdripstonecomboEasy 4} @self
+#######################################################Combos###################################################################
+###################################################chase/mobilitytypecombos##########################################################
+#### @ combo no 1.
+MHslamcurrentcomboEasy: 
+   Skills:
+    - skill{s=WaterSpoutSlamEasy} @self
+    - delay 33
+    - skill{s=MingHuaCurrentRushEasy} @self
+### @ combo no 2.
+MHslamtentaclesythecomboEasy: 
+   Skills:
+    - skill{s=WaterSpoutSlamEasy} @self
+    - delay 40
+    - skill{s=MingHuaIceScytheEasy} @self
+    
+### @ combo no 3.
+MHleapbarragecomboEasy: 
+  Skills:
+    - skill{s=MingHuaHydroLeap} @self
+    - delay 15
+    - skill{s=MHWaterThrowBarrageEasy} @self
+#####################################################aggressivetypecombos##################################################
+MHsycthetusnamicomboEasy:
+     Skills:
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 20
+     - skill{s=MingHuaIceScytheEasy} @self
+     - delay 12
+     - skill{s=MingHuaWaterTentacle} @self
+     - delay 12
+     - skill{s=MingHuaTsunamiSlamEasy} @self
+MHbarrageholdvolleyscythecomboEasy:
+     Skills:
+     - skill{s=MHWaterThrowBarrageEasy} @self
+     - delay 36
+     - skill{s=MHWaterHoldEasy} @self
+     - delay 15
+     - skill{s=MingHuaIcicleVolleyEasy} @self
+     - delay 45
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 15
+     - skill{s=MingHuaIceScytheEasy} @self
+MHwatericebarragecomboEasy:
+     Skills:
+     - skill{s=MHWaterSlashEasy} @self
+     - delay 12
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MingHuaIceScytheEasy} @self
+     - delay 12 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterThrowBarrageEasy} @self 
+############################################################controltypecombos##############################################
+MHsurgevolleysycthecomboEasy:
+     Skills:
+     - skill{s=MingHuaGlacialSurgeEasy} @self
+     - delay 25
+     - skill{s=MingHuaIcicleVolleyEasy} @self
+     - delay 35
+     - skill{s=MingHuaIceScytheEasy} @self
+MHtrapslashbarragecomboEasy: 
+     Skills:
+     - skill{s=IceTrapSkillEasy} @self
+     - delay 12
+     - skill{s=MHWaterThrowBarrageEasy} @self
+     - delay 40 
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 8
+     - skill{s=MHWaterSlashEasy} @self
+MHprisonvolleywhirltornadocomboEasy:
+     Skills:
+     - skill{s=WaterBubblePrisonEasy} @self
+     - delay 12
+     - skill{s=MingHuaIcicleVolleyEasy} @self
+     - delay 35
+     - skill{s=WhirlpoolEasy} @self
+     - delay 35
+     - skill{s=WaterTornadoAttackEasy} @self
+###########################################################Bursttypecombos####################################################
+MHsyctheslamcascadecomboEasy:
+     Skills:
+     - skill{s=MingHuaIceScytheEasy} @self
+     - delay 15
+     - skill{s=WaterSpoutSlamEasy} @self
+     - delay 35
+     - skill{s=MingHuaOctopusCascadeEasy} @self
+MHbarrageslashauratornadocomboEasy:
+     Skills:
+     - skill{s=MHWaterThrowBarrageEasy} @self
+     - delay 36
+     - skill{s=MingHuaHydroLeap} @self
+     - delay 10
+     - skill{s=MHWaterSlashEasy} @self
+     - delay 12
+     - skill{s=WaterAuraReleaseEasy} @self
+     - delay 20
+     - skill{s=WaterTornadoAttackEasy} @self
+MHcurrentsurgeleapdripstonecomboEasy:
+     Skills:
+     - skill{s=MingHuaCurrentRushEasy} @self
+     - delay 40
+     - skill{s=MingHuaGlacialSurgeEasy} @self
+     - delay 25
+     - skill{s=MHWaterSlashEasy} @self
+     - delay 10
+     - skill{s=DripstoneRingAttackEasy} @self
